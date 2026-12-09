@@ -295,6 +295,34 @@
     transform: scale(.97);
   }
 
+  .rank-list.is-expanded {
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.rank-more-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background .15s ease;
+}
+.rank-more-btn:hover { background: rgba(0, 0, 0, .05); }
+.rank-more-btn:disabled { opacity: .6; cursor: wait; }
+.rank-count-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
       .rank-list { list-style: none; padding: 0; margin: 12px 0 0; text-align: left; }
       .rank-list li {
         display: grid;
@@ -2634,22 +2662,10 @@ var autoProgTimer = null;
         });
       }
 
-      function showRankNeighbors(scope) {
-        var rank = (state.data && state.data.ranking) || {};
-        var isGlobal = scope === "global";
-        var list = isGlobal ? (rank.globalNeighbors || []) : (rank.localNeighbors || []);
-        var title = isGlobal ? "Global Rank" : ("Local Rank" + (rank.rombel ? " · " + rank.rombel : ""));
+     var rankAllCache = {};
 
-        if (!list.length) {
-          Swal.fire({
-            title: title,
-            text: "Daftar peringkat sekitar belum tersedia.",
-            confirmButtonText: "Tutup"
-          });
-          return;
-        }
-
-        var rows = list.map(function (item) {
+      function renderRankRowsHtml(list) {
+        return list.map(function (item) {
           var sub = item.kelas ? "<small>Kelas " + esc(item.kelas) + "</small>" : "";
           var badge = item.isSelf ? " (Kamu)" : "";
           return '<li class="' + (item.isSelf ? "is-self" : "") + '">' +
@@ -2657,13 +2673,90 @@ var autoProgTimer = null;
             '<span class="rank-name">' + esc(item.nama) + badge + sub + "</span>" +
           "</li>";
         }).join("");
+      }
+
+      function showRankNeighbors(scope) {
+        var r = (state.data && state.data.ranking) || {};
+        var isLocal = (scope === "local");
+        var shortList = isLocal ? (r.localNeighbors || []) : (r.globalNeighbors || []);
+        var myRank = isLocal ? r.localRank : r.globalRank;
+        var title = isLocal
+          ? ("Local Rank" + (r.rombel ? " · " + r.rombel : ""))
+          : "Global Rank";
+
+        if (!shortList.length) return;
+
+        var sid = (state.data && state.data.profile && state.data.profile.santriId) || state.santriId || "";
+        var cacheKey = sid + ":" + (isLocal ? "local" : "global");
+
+        var html =
+          '<p id="rankCountNote" class="rank-count-note">Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu.</p>' +
+          '<ul id="rankListBox" class="rank-list">' + renderRankRowsHtml(shortList) + "</ul>" +
+          '<button type="button" id="rankMoreBtn" class="rank-more-btn">Tampilkan semua santri</button>';
 
         Swal.fire({
           title: title,
           showCloseButton: true,
-          html: '<p style="margin:0;font-size:13px">Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu.</p>' +
-            '<ul class="rank-list">' + rows + "</ul>",
-          confirmButtonText: "Tutup"
+          html: html,
+          confirmButtonText: "Tutup",
+          width: 440,
+          didOpen: function (popup) {
+            var listBox = popup.querySelector("#rankListBox");
+            var noteEl = popup.querySelector("#rankCountNote");
+            var btn = popup.querySelector("#rankMoreBtn");
+            var expanded = false;
+
+            function applyExpanded(allItems) {
+              expanded = true;
+              listBox.innerHTML = renderRankRowsHtml(allItems);
+              listBox.classList.add("is-expanded");
+              noteEl.textContent = "Menampilkan semua " + allItems.length + " santri · posisimu di #" + (myRank || "-");
+              btn.textContent = "Tampilkan ringkas";
+              btn.disabled = false;
+              var selfRow = listBox.querySelector("li.is-self");
+              if (selfRow && selfRow.scrollIntoView) {
+                selfRow.scrollIntoView({ block: "center" });
+              }
+            }
+
+            btn.addEventListener("click", function () {
+              if (expanded) {
+                expanded = false;
+                listBox.innerHTML = renderRankRowsHtml(shortList);
+                listBox.classList.remove("is-expanded");
+                listBox.scrollTop = 0;
+                noteEl.textContent = "Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu.";
+                btn.textContent = "Tampilkan semua santri";
+                return;
+              }
+
+              if (rankAllCache[cacheKey]) {
+                applyExpanded(rankAllCache[cacheKey]);
+                return;
+              }
+
+              btn.disabled = true;
+              btn.textContent = "Memuat semua santri...";
+
+              callApi({
+                action: "santri_portal_rank_all",
+                santriId: sid,
+                scope: isLocal ? "local" : "global"
+              })
+                .then(function (res) {
+                  if (!res || !res.success || !Array.isArray(res.items)) {
+                    throw new Error((res && res.message) || "Gagal memuat data.");
+                  }
+                  rankAllCache[cacheKey] = res.items;
+                  applyExpanded(res.items);
+                })
+                .catch(function (err) {
+                  btn.disabled = false;
+                  btn.textContent = "Tampilkan semua santri";
+                  noteEl.textContent = (err && err.message) || "Gagal memuat semua santri.";
+                });
+            });
+          }
         });
       }
 
@@ -2768,8 +2861,9 @@ var autoProgTimer = null;
         });
       });
 
-      $("#refreshBtn").addEventListener("click", function () {
+    $("#refreshBtn").addEventListener("click", function () {
         if (!state.santriId) return;
+        rankAllCache = {};
         var per = state.data && state.data.periode ? state.data.periode.id : "";
         loadPortal(state.santriId, { refresh: true, periodeId: per || undefined });
       });
