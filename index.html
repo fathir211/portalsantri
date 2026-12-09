@@ -1523,18 +1523,13 @@ var autoProgTimer = null;
           state.santriId = res.profile.santriId;
           state.data = res;
           if (isNewLogin) { state.filter = "all"; state.query = ""; }
-          state.shown = CONFIG.PAGE_SIZE;
+          if (!opts.periodeId && !opts.refresh) writeSession(res.profile.santriId, opts.remember);
 
-if (opts.fromUrl) setAutoProgress(92, "Menyiapkan tampilan...");
+          if (opts.fromUrl) setAutoProgress(92, "Menyiapkan tampilan...");
           applyBranding(res.branding);
           renderDashboard();
           showApp();
           finishAutoLogin(opts.fromUrl);
-
-          applyBranding(res.branding);
-          renderDashboard();
-          showApp();
-          finishAutoLogin();
           Swal.close();
           setTimeout(function () { loadPortalRanking(res); }, 0);
 
@@ -2340,7 +2335,6 @@ if (opts.fromUrl) setAutoProgress(92, "Menyiapkan tampilan...");
                 '<button type="button" class="chip chip-id" id="copyIdBtn" title="Salin ID santri">' + esc(p.santriId) + "</button>" +
               "</div>" +
               activityHtml +
-            "</div>" +
             "</div>" +
             '<div class="period-box">' +
               '<label for="periodSelect">Periode</label>' +
