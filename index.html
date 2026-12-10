@@ -525,7 +525,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
       /* ---- Aktivitas bulanan ---- */
       .chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 14px; align-items: end; height: 190px; padding-top: 10px; }
-      .col { display: flex; flex-direction: column; align-items: stretch; height: 100%; justify-content: flex-end; gap: 6px; }
+     .col {
+        display: flex; flex-direction: column; align-items: stretch;
+        height: 100%; justify-content: flex-end; gap: 6px;
+        border: 0; background: transparent; padding: 4px 2px;
+        border-radius: 10px; cursor: pointer;
+        transition: background .15s ease, transform .1s ease;
+      }
+      .col:hover { background: var(--paper); }
+      .col:active { transform: scale(.97); }
       .stack { display: flex; flex-direction: column-reverse; border-radius: 8px 8px 3px 3px; overflow: hidden; min-height: 3px; background: var(--paper); }
       .stack span { display: block; }
       .s-ziy { background: var(--primary); }
@@ -2217,8 +2225,9 @@ var autoProgTimer = null;
         return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
       }
 
-      function monthly(entries) {
+    function monthly(entries) {
         var MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        var FULL_MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
         var latest = entries.reduce(function (m, e) { return Math.max(m, e.ts || 0); }, 0);
         var end = latest ? new Date(latest) : new Date();
         var buckets = [];
@@ -2227,7 +2236,10 @@ var autoProgTimer = null;
           buckets.push({
             key: dt.getFullYear() + "-" + dt.getMonth(),
             label: MONTHS[dt.getMonth()] + (dt.getMonth() === 0 || i === 5 ? " " + String(dt.getFullYear()).slice(2) : ""),
-            ziyadah: 0, murojaah: 0, hadits: 0
+            fullLabel: FULL_MONTHS[dt.getMonth()] + " " + dt.getFullYear(),
+            ziyadah: 0, murojaah: 0, hadits: 0,
+            ziyHal: 0, murHal: 0, hadJml: 0,
+            items: []
           });
         }
         var index = {};
@@ -2236,7 +2248,13 @@ var autoProgTimer = null;
           if (!e.ts) return;
           var d = new Date(e.ts);
           var b = index[d.getFullYear() + "-" + d.getMonth()];
-          if (b) b[e.kind] += 1;
+          if (!b) return;
+          b[e.kind] += 1;
+          b.items.push(e);
+          var jml = Number(e.jumlah) || 0;
+          if (e.kind === "ziyadah") b.ziyHal += jml;
+          else if (e.kind === "murojaah") b.murHal += jml;
+          else if (e.kind === "hadits") b.hadJml += jml;
         });
         return buckets;
       }
@@ -2664,16 +2682,17 @@ var autoProgTimer = null;
         /* grafik bulanan */
         var months = monthly(entries);
         var peak = months.reduce(function (mx, b) { return Math.max(mx, b.ziyadah + b.murojaah + b.hadits); }, 0) || 1;
-        var chart = months.map(function (b) {
+        var chart = months.map(function (b, idx) {
           var total = b.ziyadah + b.murojaah + b.hadits;
           var hPct = Math.round((total / peak) * 100);
           function seg(v, c) { return v ? '<span class="' + c + '" style="flex:' + v + '"></span>' : ""; }
-          return '<div class="col" title="' + esc(b.label + ": " + b.ziyadah + " ziyadah, " + b.murojaah + " murojaah, " + b.hadits + " hadits") + '">' +
+          var tip = b.fullLabel + ": " + b.ziyadah + " ziyadah, " + b.murojaah + " murojaah, " + b.hadits + " hadits";
+          return '<button type="button" class="col" data-month-idx="' + idx + '" aria-label="' + esc(tip) + '" title="' + esc(tip) + '">' +
             '<div class="col-total">' + total + "</div>" +
             '<div class="stack" style="height:' + Math.max(hPct * 0.78, 2) + '%">' +
             seg(b.ziyadah, "s-ziy") + seg(b.murojaah, "s-mur") + seg(b.hadits, "s-had") +
             "</div>" +
-            '<div class="col-label">' + esc(b.label) + "</div></div>";
+            '<div class="col-label">' + esc(b.label) + "</div></button>";
         }).join("");
 
         function track(title, s, unit, big, extra) {
@@ -2812,10 +2831,11 @@ var autoProgTimer = null;
 
           '<p class="foot">Data diperbarui ' + esc(d.generatedAt) + (d.branding && d.branding.footerText ? "<br>" + esc(d.branding.footerText) : "") + "</p>";
 
-        $("#periodSelect").value = periode.id || "ALL";
-  state._entries = entries;
+$("#periodSelect").value = periode.id || "ALL";
+        state._entries = entries;
         state._juz = jm;
         state._hadits = hm;
+        state._months = months;
         renderHistory();
         bindDashboard();
       bindFoto();
@@ -3642,6 +3662,31 @@ Swal.fire({
         });
       }
 
+      function showMonthDetail(idx) {
+        var b = state._months && state._months[idx];
+        if (!b) return;
+        var total = b.ziyadah + b.murojaah + b.hadits;
+        var avg = avgNilai(b.items);
+
+        var bodyHtml = !total
+          ? '<p style="margin:8px 0 0">Belum ada setoran tercatat pada bulan ini.</p>'
+          : '<table class="detail-table" style="margin-top:8px">' +
+              "<tr><th>Total setoran</th><td>" + num(total, 0) + " kali</td></tr>" +
+              "<tr><th>Ziyadah</th><td>" + num(b.ziyadah, 0) + "x (" + num(b.ziyHal, 1) + " hal)</td></tr>" +
+              "<tr><th>Murojaah</th><td>" + num(b.murojaah, 0) + "x (" + num(b.murHal, 1) + " hal)</td></tr>" +
+              "<tr><th>Hadits Arbain</th><td>" + num(b.hadits, 0) + "x (" + num(b.hadJml, 0) + " hadits)</td></tr>" +
+              "<tr><th>Rata-rata nilai</th><td>" + (avg === null ? "-" : num(avg, 2)) + "</td></tr>" +
+            "</table>";
+
+        Swal.fire({
+          title: b.fullLabel,
+          showCloseButton: true,
+          confirmButtonText: "Tutup",
+          width: 390,
+          html: bodyHtml
+        });
+      }
+
       function bindDashboard() {
         $("#periodSelect").addEventListener("change", function (ev) {
           loadPortal(state.santriId, { periodeId: ev.target.value });
@@ -3696,7 +3741,10 @@ Swal.fire({
           cell.addEventListener("click", function () { showHadits(+cell.getAttribute("data-hadits")); });
         });
 
-       
+        $$(".chart .col").forEach(function (col) {
+          col.addEventListener("click", function () { showMonthDetail(+col.getAttribute("data-month-idx")); });
+        });
+ 
 
 $("#copyIdBtn").addEventListener("click", function () {
        showQrLoginModal();
