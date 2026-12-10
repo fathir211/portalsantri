@@ -1844,6 +1844,7 @@ var autoProgTimer = null;
           showApp();
           finishAutoLogin(opts.fromUrl);
           Swal.close();
+          schedulePwaModal(3000);
           setTimeout(function () { loadPortalRanking(res); }, 0);
 
           /* Catat masuk baru; Perbarui dan ganti periode tidak ikut dicatat */
@@ -3810,6 +3811,15 @@ var PWA_COOLDOWN_MS = 24 * 60 * 60 * 1000;
         if (rememberDismiss) {
           try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch (e) { }
         }
+      }
+
+      function schedulePwaModal(delay) {
+        setTimeout(function () {
+          var modal = $("#pwaInstallModal");
+          if (!modal || !modal.hidden) return;
+          if (deferredPwaPrompt) openPwaModal(false);
+          else if (isIosSafariPwa()) openPwaModal(true);
+        }, delay == null ? 1200 : delay);
       }
 
       if ("serviceWorker" in navigator) {
