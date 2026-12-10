@@ -173,10 +173,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
         background: var(--soft);
         letter-spacing: .02em;
       }
-      .id-input input {
-        flex: 1; min-width: 0;
+.id-input input {
+        flex: 1; min-width: 0; width: 0;
         border: 0; outline: 0;
-        padding: 14px 14px;
+        padding: 14px 12px;
         font-size: 17px;
         font-weight: 600;
         letter-spacing: .06em;
@@ -685,7 +685,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
       /* ================= RESPONSIF ================= */
       @media (max-width: 900px) {
-        .login { grid-template-columns: 1fr; }
+       .login { grid-template-columns: minmax(0, 1fr); }
         .login-side { padding: 32px 24px 36px; gap: 28px; }
         .login-side .salam { font-size: 44px; margin-bottom: 8px; }
         .login-side p:not(.salam) { font-size: 15px; }
