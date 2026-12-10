@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b3d2c">
+    <link rel="manifest" href="./manifest.webmanifest"> 
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Portal Santri">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <meta name="robots" content="noindex, nofollow">
     <title>Portal Santri</title>
 
@@ -47,7 +52,7 @@
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
       }
-      button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
       :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 55%, white); outline-offset: 2px; }
       [hidden] { display: none !important; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -755,7 +760,7 @@
         .seg { width: 100%; }
         .seg button { flex: 1; padding: 7px 8px; }
         .juz-list:not(.is-expanded) { max-height: none; overflow: visible; }
-        .juz-list:not(.is-expanded) li:nth-child(n + 3) { display: none; }
+        .juz-list:not(.is-expanded) li:nth-child(n + 2) { display: none; }
         .juz-more-btn { display: block; }
       }
       @media (min-width: 761px) and (max-width: 1000px) {
@@ -767,6 +772,212 @@
       }
 
     .print-only { display: none; }
+
+    .report-link {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 4px 6px;
+        border: 0;
+        background: transparent;
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .report-link:hover { opacity: .8; }
+      .report-form { text-align: left; display: grid; gap: 10px; margin-top: 6px; }
+      .report-form label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+      .report-form select,
+      .report-form input,
+      .report-form textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .report-form textarea { resize: vertical; min-height: 82px; }
+      .report-form select:focus,
+      .report-form input:focus,
+      .report-form textarea:focus { outline: 0; border-color: var(--primary); }
+      .report-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 520px) { .report-row-2 { grid-template-columns: 1fr; } }
+
+     .swal2-styled.swal-btn-report {
+  background: transparent !important;
+  color: var(--deep) !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: 12px !important;
+  padding: calc(.625em - 1.5px) 1.1em !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.swal2-styled.swal-btn-report:hover {
+  background: var(--soft) !important;
+  border-color: color-mix(in srgb, var(--primary) 40%, white) !important;
+}
+
+.qr-box {
+  width: 216px;
+  height: 216px;
+  margin: 8px auto 12px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.qr-box img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.qr-id-code {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: var(--deep);
+  margin: 0 0 4px;
+}
+.qr-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.id-scan-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--primary);
+        cursor: pointer;
+        flex: none;
+        transition: background .15s ease;
+      }
+      .id-scan-btn:hover { background: var(--soft); }
+      .id-scan-btn:active { filter: brightness(.96); }
+      .hint-qr-icon {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        vertical-align: -2.5px;
+        margin: 0 2px;
+        color: var(--primary);
+      }
+
+      .qr-reader-wrap {
+        width: 100%;
+        max-width: 300px;
+        min-height: 220px;
+        margin: 6px auto 10px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0f172a;
+        border: 1px solid var(--line);
+      }
+      .qr-scan-status {
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: var(--muted);
+        min-height: 20px;
+      }
+      .qr-scan-status.is-err { color: #b91c1c; font-weight: 600; }
+
+.muhafizh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .12s ease;
+}
+.muhafizh-btn::after {
+  content: "›";
+  font-size: 1.15em;
+  line-height: 1;
+  opacity: .65;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.muhafizh-btn:hover {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--primary) 40%, white);
+}
+.muhafizh-btn:hover::after { opacity: 1; transform: translateX(2px); }
+.muhafizh-btn:active { transform: scale(.98); }
+
+.muh-list { list-style: none; padding: 0; margin: 12px 0 0; text-align: left; max-height: 52vh; overflow-y: auto; }
+.muh-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink);
+}
+.muh-name { font-weight: 700; color: var(--deep); }
+.muh-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.muh-stat { text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.muh-stat b { display: block; color: var(--deep); font-size: 14px; }
+.muh-stat span { display: block; font-size: 12.5px; color: var(--muted); }
+
+.grade-dist {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.grade-dist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.grade-dist-head b { color: var(--ink); font-weight: 700; }
+.grade-dist-head span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.grade-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--paper);
+}
+.grade-bar span { display: block; height: 100%; min-width: 4px; }
+.grade-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.grade-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.grade-legend i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.grade-legend b { color: var(--ink); font-weight: 700; }
 
       @media print {
         @page { size: A4 portrait; margin: 13mm 14mm; }
@@ -837,6 +1048,41 @@
   .rank-skeleton { display: inline-block; width: 34px; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--surface), var(--line)); background-size: 200% 100%; animation: rank-shimmer 1.4s ease-in-out infinite; }
   @keyframes rank-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .rank-skeleton { animation: none; } }
+  .pwa-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        background: rgba(11, 61, 44, .42);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .pwa-sheet {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 18px 40px rgba(11, 61, 44, .22);
+        border: 1px solid var(--line);
+      }
+      .pwa-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .pwa-icon {
+        width: 44px; height: 44px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--soft);
+        object-fit: contain; padding: 4px; flex: none;
+      }
+      .pwa-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--deep); }
+      .pwa-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+      .pwa-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+      .pwa-steps {
+        margin: 0 0 14px; padding: 10px 12px;
+        background: var(--paper); border-radius: 12px;
+        font-size: 13px; color: var(--ink); line-height: 1.55;
+      }
+      .pwa-actions { display: flex; gap: 8px; }
+      .pwa-actions .btn { flex: 1; padding: 11px 14px; font-size: 14px; }
   </style>
   </head>
   <body>
@@ -879,14 +1125,31 @@
           <p class="lead">Gunakan ID santri yang terdaftar di sistem.</p>
 
           <label class="field-label" for="santriIdInput">ID santri</label>
-          <div class="id-input">
+         <div class="id-input">
             <span class="id-prefix" aria-hidden="true">SNT-</span>
             <input id="santriIdInput" name="santriId" type="text"
                   inputmode="text" autocomplete="username" autocapitalize="characters"
                   spellcheck="false" maxlength="40" placeholder="1A2B3C4D5E6F"
                   aria-describedby="idHint" required>
+            <button type="button" class="id-scan-btn" id="scanQrLoginBtn" title="Pindai QR santri" aria-label="Pindai QR santri">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <rect x="7" y="7" width="4" height="4" rx="1"/><rect x="13" y="7" width="4" height="4" rx="1"/>
+                <rect x="7" y="13" width="4" height="4" rx="1"/><path d="M13 13h4v4h-4z"/>
+              </svg>
+            </button>
           </div>
-          <p id="idHint" class="hint">ID tertera di QR Code Santri. Belum tahu ID-nya? Tanyakan ke muhafizh atau admin.</p>
+          <p id="idHint" class="hint">
+            Tekan tombol berlogo
+            <svg class="hint-qr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <rect x="7" y="7" width="4" height="4" rx="1"/><rect x="13" y="7" width="4" height="4" rx="1"/>
+              <rect x="7" y="13" width="4" height="4" rx="1"/><path d="M13 13h4v4h-4z"/>
+            </svg>
+            untuk memindai QR santri.
+          </p>
 
           <label class="check">
             <input id="rememberInput" type="checkbox">
@@ -899,6 +1162,7 @@
     </main>
 
     <input id="fotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
+<input id="qrFileInput" type="file" accept="image/*" hidden>
 
     <!-- ================= DASHBOARD ================= -->
     <div id="appView" hidden>
@@ -929,6 +1193,27 @@
     </div>
 
     <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+    <div id="pwaInstallModal" class="pwa-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwaTitle" hidden>
+      <div class="pwa-sheet">
+        <div class="pwa-head">
+          <img class="pwa-icon js-logo" src="./icon-192.png" alt="">
+          <div>
+            <h3 id="pwaTitle" class="pwa-title">Pasang Portal Santri</h3>
+            <p class="pwa-sub">Akses lebih cepat dari layar utama HP</p>
+          </div>
+        </div>
+        <p class="pwa-desc" id="pwaDesc">Pasang sebagai aplikasi agar bisa dibuka satu ketukan tanpa mengetik alamat web.</p>
+        <div class="pwa-steps" id="pwaIosSteps" hidden>
+          1. Ketuk ikon <b>Bagikan</b> (kotak panah ke atas) di bawah Safari.<br>
+          2. Gulir ke bawah lalu pilih <b>Tambah ke Layar Utama</b>.
+        </div>
+        <div class="pwa-actions">
+          <button type="button" class="btn btn-ghost" id="pwaLaterBtn">Nanti saja</button>
+          <button type="button" class="btn" id="pwaInstallBtn">Pasang</button>
+        </div>
+      </div>
+    </div>
 
     <script>
     (function () {
@@ -1989,6 +2274,52 @@ var autoProgTimer = null;
         '</p>';
       }
 
+      function gradeDistributionHtml(entries) {
+        var presets = {
+          "mumtaz": { label: "Mumtaz", color: "var(--deep)", order: 1 },
+          "jayyid jiddan": { label: "Jayyid Jiddan", color: "var(--primary)", order: 2 },
+          "jayyid": { label: "Jayyid", color: "var(--gold)", order: 3 },
+          "maqbul": { label: "Maqbul", color: "#94a3b8", order: 4 },
+          "rasib": { label: "Rasib", color: "#c2410c", order: 5 }
+        };
+        var counts = {};
+        var total = 0;
+
+        (entries || []).forEach(function (e) {
+          var raw = clean(e.grade);
+          if (!raw) return;
+          var key = raw.toLowerCase().replace(/\s+/g, " ");
+          var meta = presets[key] || { label: raw, color: "#64748b", order: 99 };
+          if (!counts[key]) counts[key] = { label: meta.label, color: meta.color, order: meta.order, count: 0 };
+          counts[key].count += 1;
+          total += 1;
+        });
+
+        if (!total) return "";
+
+        var list = Object.keys(counts).map(function (k) { return counts[k]; });
+        list.sort(function (a, b) {
+          if (a.order !== b.order) return a.order - b.order;
+          return b.count - a.count;
+        });
+
+        var bars = list.map(function (g) {
+          var pct = Math.round((g.count / total) * 100);
+          return '<span style="flex:' + g.count + ";background:" + g.color + '" title="' + esc(g.label + ": " + g.count + " (" + pct + "%)") + '"></span>';
+        }).join("");
+
+        var legend = list.map(function (g) {
+          var pct = Math.round((g.count / total) * 100);
+          return '<span><i style="background:' + g.color + '"></i>' + esc(g.label) + " <b>" + num(g.count, 0) + "</b> (" + pct + "%)</span>";
+        }).join("");
+
+        return '<div class="grade-dist">' +
+          '<div class="grade-dist-head"><b>Sebaran grade</b><span>' + num(total, 0) + " setoran</span></div>" +
+          '<div class="grade-bar" aria-label="Sebaran grade setoran">' + bars + "</div>" +
+          '<div class="grade-legend">' + legend + "</div>" +
+        "</div>";
+      }
+
       /* ---------- Foto profil ---------- */
   var FOTO_KEY = "simSantriPortal.foto", FOTO_MAX = 466690;
   function initials(name) {
@@ -2360,7 +2691,7 @@ var autoProgTimer = null;
               '<div class="chips">' +
                 '<span class="chip">Kelas ' + esc(p.kelas || "-") + "</span>" +
                 statusChip +
-                '<button type="button" class="chip chip-id" id="copyIdBtn" title="Salin ID santri">' + esc(p.santriId) + "</button>" +
+              '<button type="button" class="chip chip-id chip-rank" id="copyIdBtn" title="Tampilkan QR login & salin ID">' + esc(p.santriId) + "</button>" +
               "</div>" +
               activityHtml +
             "</div>" +
@@ -2392,13 +2723,14 @@ var autoProgTimer = null;
             "</div>" +
           "</section>" +
 
-          '<section class="panel" style="margin-top:20px" aria-labelledby="trackTitle">' +
+        '<section class="panel" style="margin-top:20px" aria-labelledby="trackTitle">' +
             '<div class="panel-head"><div><h2 id="trackTitle">Rincian setoran</h2><p class="panel-sub">Dihitung dari setoran yang dicatat muhafizh.</p></div></div>' +
             '<div class="tracks">' +
               track("Ziyadah", z, "halaman", num(z.totalHalaman, 1)) +
               track("Murojaah", m, "halaman", num(m.totalHalaman, 1)) +
               track("Hadits Arbain", h, "hadits", num(h.totalHadits, 0)) +
             "</div>" +
+            gradeDistributionHtml(entries) +
           "</section>" +
 
           '<div class="grid-2">' +
@@ -2409,11 +2741,14 @@ var autoProgTimer = null;
             "</section>" +
             '<section class="panel" aria-labelledby="targetTitle">' +
               '<div class="panel-head"><div><h2 id="targetTitle">Target dan catatan</h2></div></div>' +
-              '<dl class="kv">' +
+             '<dl class="kv">' +
                 "<dt>Target Al-Qur'an</dt><dd>" + num(targetJuz, 0) + " juz</dd>" +
                 "<dt>Target hadits</dt><dd>" + num(targetHadits, 0) + " hadits</dd>" +
                 (muhafizhText ? "<dt>Muhafizh kelas</dt><dd>" + esc(muhafizhText) + "</dd>" : "") +
               "</dl>" +
+              (muhafizhText || entries.some(function (e) { return !!clean(e.muhafizh); })
+                ? '<div style="margin:-6px 0 16px"><button type="button" class="muhafizh-btn" id="muhafizhSummaryBtn">Lihat ringkasan per muhafizh</button></div>'
+                : "") +
             (clean(target.catatan)
     ? '<p class="note">' + esc(target.catatan) + "</p>"
     : '<p class="note-empty">Belum ada catatan dari muhafizh.</p>') +
@@ -2425,8 +2760,11 @@ var autoProgTimer = null;
             '<div class="hadits-grid">' + hCells + "</div>" +
           "</section>" +
 
-          '<section class="panel" aria-labelledby="historyTitle">' +
-            '<div class="panel-head"><div><h2 id="historyTitle">Riwayat setoran</h2>' + truncated + "</div></div>" +
+'<section class="panel" aria-labelledby="historyTitle">' +
+            '<div class="panel-head">' +
+              '<div><h2 id="historyTitle">Riwayat setoran</h2>' + truncated + '</div>' +
+              '<button type="button" class="btn btn-ghost btn-sm" id="reportDataBtn">Lapor data kurang</button>' +
+            '</div>' +
             '<div class="toolbar">' +
               '<div class="seg" role="group" aria-label="Saring jenis setoran">' +
                 segBtn("all", "Semua") + segBtn("ziyadah", "Ziyadah") + segBtn("murojaah", "Murojaah") + segBtn("hadits", "Hadits") +
@@ -2562,7 +2900,7 @@ var autoProgTimer = null;
           if (rangeParts.length) {
             missingHtml =
               '<div class="juz-missing-box">' +
-                '<div class="juz-missing-title">Halaman mushaf yang belum disetorkan</div>' +
+                '<div class="juz-missing-title">Halaman yang belum disetorkan</div>' +
                 '<div class="juz-missing-range">' + rangeParts.join("<br>") + "</div>" +
                 gridHtml +
               "</div>";
@@ -2576,9 +2914,9 @@ var autoProgTimer = null;
               esc(KIND_LABEL[e.kind]) + ", " + esc(clean(e.tanggal) || "—") + ", grade " + esc(clean(e.grade) || "—") + "</span></li>";
           }).join("") + "</ul>";
 
-          if (items.length > 2) {
-            listHtml += '<button type="button" class="juz-more-btn" id="juzMoreBtn" aria-expanded="false">Tampilkan semua riwayat (' + (items.length - 2) + ' lainnya)</button>';
-          }
+         if (items.length > 1) {
+  listHtml += '<button type="button" class="juz-more-btn" id="juzMoreBtn" aria-expanded="false">Tampilkan semua riwayat (' + (items.length - 1) + ' lainnya)</button>';
+}
         }
 
         Swal.fire({
@@ -2587,22 +2925,31 @@ var autoProgTimer = null;
           html: '<div style="font-size:32px;font-weight:800;color:var(--deep)">' + num(cell.done, 1) + "/" + cell.total + ' <span style="font-size:16px">halaman</span></div>' +
             '<p style="margin:8px 0;font-weight:700;color:var(--deep)">' + esc(cell.status) + "</p>" +
             '<p style="margin:0">Sisa ' + num(Math.max(0, cell.total - cell.done), 1) + " halaman</p>" +
-          (cell.unresolved && !cell.complete && cell.murojaah.length > 0 ? '<p style="font-size:13px">Sebagian rincian halaman belum terbaca.</p>' : "") +
+            (cell.unresolved && !cell.complete && cell.murojaah.length > 0 ? '<p style="font-size:13px">Sebagian rincian halaman belum terbaca.</p>' : "") +
             missingHtml +
             '<p style="margin:12px 0">' + cell.ziyadah.length + " setoran ziyadah dan " + cell.murojaah.length + " murojaah.</p>" +
             listHtml,
           confirmButtonText: "Tutup",
+          showDenyButton: true,
+          denyButtonText: "Laporkan",
+          reverseButtons: true,
+          customClass: { denyButton: "swal-btn-report" },
           didOpen: function () {
             var btn = document.getElementById("juzMoreBtn");
             var list = document.getElementById("juzHistoryList");
-            if (!btn || !list) return;
-            btn.addEventListener("click", function () {
-              var expanded = list.classList.toggle("is-expanded");
-              btn.setAttribute("aria-expanded", String(expanded));
-              btn.textContent = expanded
-                ? "Tampilkan lebih sedikit"
-                : "Tampilkan semua riwayat (" + (items.length - 2) + " lainnya)";
-            });
+            if (btn && list) {
+              btn.addEventListener("click", function () {
+                var expanded = list.classList.toggle("is-expanded");
+                btn.setAttribute("aria-expanded", String(expanded));
+                btn.textContent = expanded
+                  ? "Tampilkan lebih sedikit"
+                  : "Tampilkan semua riwayat (" + (items.length - 1) + " lainnya)";
+              });
+            }
+          }
+        }).then(function (res) {
+          if (res.isDenied) {
+            openReportModal("Setoran Murojaah belum masuk", "Juz " + j);
           }
         });
       }
@@ -2634,12 +2981,11 @@ var autoProgTimer = null;
               (e.nilai !== null && e.nilai !== undefined ? " · Nilai " + num(e.nilai, 2) : "") +
               "</span></li>";
           }).join("") + "</ul>";
-          if (items.length > 2) {
-            bodyHtml += '<button type="button" class="juz-more-btn" id="haditsMoreBtn" aria-expanded="false">Tampilkan semua riwayat (' + (items.length - 2) + " lainnya)</button>";
-          }
+          if (items.length > 1) {
+  bodyHtml += '<button type="button" class="juz-more-btn" id="haditsMoreBtn" aria-expanded="false">Tampilkan semua riwayat (' + (items.length - 1) + " lainnya)</button>";
+}
         }
-
-        Swal.fire({
+Swal.fire({
           title: "Hadits ke-" + k,
           showCloseButton: true,
           html: (judul ? '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:var(--deep)">' + esc(judul) + "</p>" : "") +
@@ -2647,17 +2993,26 @@ var autoProgTimer = null;
             '<p style="margin:0;font-size:13px;font-weight:600;color:' + (items.length ? "var(--primary)" : "var(--muted)") + '">' + esc(statusText) + "</p>" +
             bodyHtml,
           confirmButtonText: "Tutup",
+          showDenyButton: true,
+          denyButtonText: "Laporkan",
+          reverseButtons: true,
+          customClass: { denyButton: "swal-btn-report" },
           didOpen: function () {
             var btn = document.getElementById("haditsMoreBtn");
             var list = document.getElementById("haditsHistoryList");
-            if (!btn || !list) return;
-            btn.addEventListener("click", function () {
-              var expanded = list.classList.toggle("is-expanded");
-              btn.setAttribute("aria-expanded", String(expanded));
-              btn.textContent = expanded
-                ? "Tampilkan lebih sedikit"
-                : "Tampilkan semua riwayat (" + (items.length - 2) + " lainnya)";
-            });
+            if (btn && list) {
+              btn.addEventListener("click", function () {
+                var expanded = list.classList.toggle("is-expanded");
+                btn.setAttribute("aria-expanded", String(expanded));
+                btn.textContent = expanded
+                  ? "Tampilkan lebih sedikit"
+                  : "Tampilkan semua riwayat (" + (items.length - 1) + " lainnya)";
+              });
+            }
+          }
+        }).then(function (res) {
+          if (res.isDenied) {
+           openReportModal("Setoran Hadits belum masuk", "Hadits ke-" + k + (judul ? " (" + judul + ")" : "")); 
           }
         });
       }
@@ -2760,6 +3115,215 @@ var autoProgTimer = null;
         });
       }
 
+      function openReportModal(defaultKategori, defaultKonteks) {
+        if (!state.data || !state.santriId) return;
+        var periodeLabel = (state.data.periode && state.data.periode.label) || "Semua periode";
+        var opsi = [
+          "Setoran Murojaah belum masuk",
+          "Setoran Ziyadah belum masuk",
+          "Setoran Hadits belum masuk",
+          "Halaman / nilai keliru",
+          "Biodata / kelas keliru",
+          "Lainnya"
+        ];
+        var optionsHtml = opsi.map(function (item) {
+          var sel = item === defaultKategori ? " selected" : "";
+          return '<option value="' + esc(item) + '"' + sel + ">" + esc(item) + "</option>";
+        }).join("");
+
+        Swal.fire({
+          title: "Lapor Data Kurang / Keliru",
+          showCloseButton: true,
+          showCancelButton: true,
+          confirmButtonText: "Kirim laporan",
+          cancelButtonText: "Batal",
+          reverseButtons: true,
+          showLoaderOnConfirm: true,
+          width: 460,
+          html:
+            '<div class="report-form">' +
+              '<div>' +
+                '<label for="repKategori">Kategori</label>' +
+                '<select id="repKategori">' + optionsHtml + '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label for="repKonteks">Bagian / tanggal terkait (opsional)</label>' +
+                '<input id="repKonteks" type="text" maxlength="120" placeholder="Contoh: Juz 3 hal. 56, tgl 08/12" value="' + esc(defaultKonteks || "") + '">' +
+              '</div>' +
+              '<div>' +
+                '<label for="repKeterangan">Keterangan</label>' +
+                '<textarea id="repKeterangan" maxlength="500" placeholder="Jelaskan data yang kurang atau keliru..."></textarea>' +
+              '</div>' +
+              '<div class="report-row-2">' +
+                '<div>' +
+  '<label for="repPelapor">Pelapor</label>' +
+  '<select id="repPelapor"><option value="Santri" selected>Santri</option><option value="Muhafizh">Muhafizh</option></select>' +
+'</div>' +
+                '<div>' +
+                  '<label for="repKontak">No. WA (opsional)</label>' +
+                  '<input id="repKontak" type="tel" maxlength="40" placeholder="08xxxxxxxxxx">' +
+                '</div>' +
+              '</div>' +
+            '</div>',
+          preConfirm: function () {
+            var kategori = $("#repKategori").value;
+            var konteks = $("#repKonteks").value.trim();
+            var keterangan = $("#repKeterangan").value.trim();
+            var pelapor = $("#repPelapor").value;
+            var kontak = $("#repKontak").value.trim();
+
+            if (!keterangan || keterangan.length < 5) {
+              Swal.showValidationMessage("Mohon tulis keterangan minimal 5 karakter.");
+              return false;
+            }
+
+            return callApi({
+              action: "santri_portal_report",
+              santriId: state.santriId,
+              periode: periodeLabel,
+              kategori: kategori,
+              konteks: konteks,
+              keterangan: keterangan,
+              pelapor: pelapor,
+              kontak: kontak
+            }).then(function (res) {
+              if (!res || !res.success) {
+                Swal.showValidationMessage((res && res.message) || "Laporan gagal dikirim.");
+                return false;
+              }
+              return res;
+            }).catch(function (err) {
+              Swal.showValidationMessage((err && err.message) || "Koneksi bermasalah.");
+              return false;
+            });
+          }
+        }).then(function (result) {
+          if (result.isConfirmed && result.value) {
+            Toast.fire({ icon: "success", title: "Laporan terkirim ke Telegram admin" });
+          }
+        });
+      }
+
+      function loadQrLib() {
+        return new Promise(function (ok, fail) {
+          if (typeof window.qrcode === "function") return ok();
+          var s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+          s.onload = ok;
+          s.onerror = function () { fail(new Error("Gagal memuat generator QR.")); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function copyPortalText(text, okMsg) {
+        var done = function () { Toast.fire({ icon: "success", title: okMsg }); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            window.prompt("Salin teks berikut:", text);
+          });
+        } else {
+          window.prompt("Salin teks berikut:", text);
+        }
+      }
+
+      function showQrLoginModal() {
+        var id = state.santriId;
+        if (!id) return;
+        var nama = (state.data && state.data.profile && state.data.profile.nama) || "";
+        var loginUrl = location.origin + location.pathname + "?id=" + encodeURIComponent(id);
+
+        Swal.fire({
+          title: "QR Login Santri",
+          showCloseButton: true,
+          confirmButtonText: "Tutup",
+          width: 380,
+          html:
+            (nama ? '<p style="margin:0 0 6px;font-weight:700;color:var(--deep)">' + esc(nama) + "</p>" : "") +
+            '<div class="qr-box" id="qrLoginBox">Membuat QR...</div>' +
+            '<p class="qr-id-code">' + esc(id) + "</p>" +
+            '<p style="margin:0;font-size:13px">Pindai QR ini di HP lain untuk langsung masuk tanpa mengetik ID.</p>' +
+            '<div class="qr-actions">' +
+              '<button type="button" class="btn btn-ghost btn-sm" id="qrCopyIdBtn">Salin ID</button>' +
+              '<button type="button" class="btn btn-ghost btn-sm" id="qrCopyUrlBtn">Salin tautan</button>' +
+            "</div>",
+          didOpen: function () {
+            var box = document.getElementById("qrLoginBox");
+            var btnId = document.getElementById("qrCopyIdBtn");
+            var btnUrl = document.getElementById("qrCopyUrlBtn");
+
+            if (btnId) btnId.addEventListener("click", function () { copyPortalText(id, "ID santri disalin"); });
+            if (btnUrl) btnUrl.addEventListener("click", function () { copyPortalText(loginUrl, "Tautan login disalin"); });
+
+            loadQrLib().then(function () {
+              if (!box) return;
+              var qr = window.qrcode(0, "M");
+              qr.addData(loginUrl);
+              qr.make();
+              box.innerHTML = '<img src="' + qr.createDataURL(8, 2) + '" alt="QR Login ' + esc(id) + '">';
+            }).catch(function () {
+              if (box) box.textContent = "QR gagal dimuat. Gunakan tombol Salin di bawah.";
+            });
+          }
+        });
+      }
+
+      function showMuhafizhSummary() {
+        var entries = state._entries || [];
+        var periodeLabel = (state.data && state.data.periode && state.data.periode.label) || "Semua periode";
+        var byMuh = {};
+
+        entries.forEach(function (e) {
+          var nama = clean(e.muhafizh) || "Belum tercatat";
+          if (!byMuh[nama]) {
+            byMuh[nama] = { nama: nama, total: 0, ziyadah: 0, murojaah: 0, hadits: 0, sum: 0, countNilai: 0, lastTs: 0, lastDate: "" };
+          }
+          var row = byMuh[nama];
+          row.total += 1;
+          if (e.kind === "ziyadah") row.ziyadah += 1;
+          else if (e.kind === "murojaah") row.murojaah += 1;
+          else if (e.kind === "hadits") row.hadits += 1;
+
+          if (e.nilai !== null && e.nilai !== undefined && isFinite(Number(e.nilai))) {
+            row.sum += Number(e.nilai);
+            row.countNilai += 1;
+          }
+          if ((e.ts || 0) >= row.lastTs && clean(e.tanggal)) {
+            row.lastTs = e.ts || 0;
+            row.lastDate = clean(e.tanggal);
+          }
+        });
+
+        var list = Object.keys(byMuh).map(function (k) { return byMuh[k]; });
+        list.sort(function (a, b) {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.nama.localeCompare(b.nama, "id");
+        });
+
+        var bodyHtml = !list.length
+          ? '<p style="margin:12px 0 0">Belum ada setoran tercatat pada periode ini.</p>'
+          : '<ul class="muh-list">' + list.map(function (r) {
+              var parts = [];
+              if (r.ziyadah) parts.push("Ziyadah " + r.ziyadah);
+              if (r.murojaah) parts.push("Murojaah " + r.murojaah);
+              if (r.hadits) parts.push("Hadits " + r.hadits);
+              var avgText = r.countNilai ? ("Rata-rata " + num(r.sum / r.countNilai, 2)) : "Nilai —";
+              return "<li>" +
+                '<div><div class="muh-name">' + esc(r.nama) + "</div>" +
+                  '<span class="muh-sub">' + esc(parts.join(" · ")) + (r.lastDate ? " · Terakhir " + esc(r.lastDate) : "") + "</span>" +
+                "</div>" +
+                '<div class="muh-stat"><b>' + num(r.total, 0) + "x setor</b><span>" + esc(avgText) + "</span></div>" +
+              "</li>";
+            }).join("") + "</ul>";
+
+        Swal.fire({
+          title: "Ringkasan per Muhafizh",
+          showCloseButton: true,
+          confirmButtonText: "Tutup",
+          width: 440,
+          html: '<p style="margin:0;font-size:13px">Periode: <b>' + esc(periodeLabel) + "</b></p>" + bodyHtml
+        });
+      }
+
       function bindDashboard() {
         $("#periodSelect").addEventListener("change", function (ev) {
           loadPortal(state.santriId, { periodeId: ev.target.value });
@@ -2792,6 +3356,20 @@ var autoProgTimer = null;
           });
         }
 
+        var reportBtn = $("#reportDataBtn");
+        if (reportBtn) {
+          reportBtn.addEventListener("click", function () {
+            openReportModal("", "");
+          });
+        }
+
+        var muhBtn = $("#muhafizhSummaryBtn");
+        if (muhBtn) {
+          muhBtn.addEventListener("click", function () {
+            showMuhafizhSummary();
+          });
+        }
+
         $$(".juz-cell").forEach(function (cell) {
           cell.addEventListener("click", function () { showJuz(+cell.getAttribute("data-juz")); });
         });
@@ -2800,17 +3378,9 @@ var autoProgTimer = null;
           cell.addEventListener("click", function () { showHadits(+cell.getAttribute("data-hadits")); });
         });
 
-        $("#copyIdBtn").addEventListener("click", function () {
-          var id = state.santriId;
-          var done = function () { Toast.fire({ icon: "success", title: "ID santri disalin" }); };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(id).then(done, function () {
-              Swal.fire({ title: "ID santri", text: id, confirmButtonText: "Tutup" });
-            });
-          } else {
-            Swal.fire({ title: "ID santri", text: id, confirmButtonText: "Tutup" });
-          }
-        });
+$("#copyIdBtn").addEventListener("click", function () {
+       showQrLoginModal();
+     });
       }
 
       /* ---------- Event global ---------- */
@@ -2829,6 +3399,145 @@ var autoProgTimer = null;
         }
         loadPortal(id, { remember: $("#rememberInput").checked });
       });
+
+      function loadQrScannerLib() {
+        return new Promise(function (ok, fail) {
+          if (typeof window.Html5Qrcode === "function") return ok();
+          var s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
+          s.onload = ok;
+          s.onerror = function () { fail(new Error("Gagal memuat pemindai QR.")); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function parseQrLoginText(raw) {
+        var text = String(raw || "").trim();
+        if (!text) return null;
+
+        var idParam = text.match(/[?&]id=([^&#\s]+)/i);
+        if (idParam) {
+          var fromParam = normalizeId(decodeURIComponent(idParam[1]));
+          if (/^SNT-[A-Z0-9]{3,32}$/.test(fromParam)) return { type: "id", value: fromParam };
+        }
+
+        if (/^https?:\/\/[^\s]+[?&](?:raporToken|laporanToken)=[^&#\s]+/i.test(text)) {
+          return { type: "url", value: text };
+        }
+
+        var direct = text.match(/\bSNT-?[A-Z0-9]{3,32}\b/i);
+        if (direct) {
+          var norm = normalizeId(direct[0]);
+          if (/^SNT-[A-Z0-9]{3,32}$/.test(norm)) return { type: "id", value: norm };
+        }
+
+        return null;
+      }
+
+      function openQrScannerModal() {
+        var scanner = null;
+        var running = false;
+        var handled = false;
+        var fileInput = $("#qrFileInput");
+
+        function stopCamera() {
+          if (!scanner || !running) return Promise.resolve();
+          running = false;
+          return scanner.stop().catch(function () {});
+        }
+
+        function onDecoded(text, statusEl) {
+          if (handled) return;
+          var parsed = parseQrLoginText(text);
+          if (!parsed) {
+            if (statusEl) {
+              statusEl.className = "qr-scan-status is-err";
+              statusEl.textContent = "QR tidak berisi ID santri. Arahkan ke QR Code Santri.";
+            }
+            return;
+          }
+          handled = true;
+          stopCamera().then(function () {
+            Swal.close();
+            if (parsed.type === "url") {
+              location.href = parsed.value;
+              return;
+            }
+            $("#santriIdInput").value = parsed.value.replace(/^SNT-/, "");
+            loadPortal(parsed.value, { remember: $("#rememberInput").checked });
+          });
+        }
+
+        Swal.fire({
+          title: "Pindai QR Santri",
+          showCloseButton: true,
+          confirmButtonText: "Tutup",
+          width: 390,
+          html:
+            '<div id="qrReaderBox" class="qr-reader-wrap"></div>' +
+            '<p id="qrScanStatus" class="qr-scan-status">Menyiapkan kamera...</p>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="qrPickFileBtn">Pilih foto QR dari galeri</button>',
+          didOpen: function () {
+            var statusEl = document.getElementById("qrScanStatus");
+            var pickBtn = document.getElementById("qrPickFileBtn");
+
+            if (pickBtn && fileInput) {
+              pickBtn.addEventListener("click", function () { fileInput.click(); });
+              fileInput.onchange = function () {
+                var file = this.files[0];
+                this.value = "";
+                if (!file) return;
+                if (statusEl) {
+                  statusEl.className = "qr-scan-status";
+                  statusEl.textContent = "Membaca QR dari foto...";
+                }
+                loadQrScannerLib()
+                  .then(function () {
+                    if (!scanner) scanner = new window.Html5Qrcode("qrReaderBox");
+                    return stopCamera().then(function () { return scanner.scanFile(file, false); });
+                  })
+                  .then(function (decoded) { onDecoded(decoded, statusEl); })
+                  .catch(function () {
+                    if (statusEl) {
+                      statusEl.className = "qr-scan-status is-err";
+                      statusEl.textContent = "QR tidak terbaca dari foto ini. Coba foto yang lebih jelas.";
+                    }
+                  });
+              };
+            }
+
+            loadQrScannerLib().then(function () {
+              if (!document.getElementById("qrReaderBox")) return;
+              scanner = new window.Html5Qrcode("qrReaderBox");
+              return scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 210, height: 210 } },
+                function (decoded) { onDecoded(decoded, statusEl); },
+                function () {}
+              ).then(function () {
+                running = true;
+                if (statusEl) {
+                  statusEl.className = "qr-scan-status";
+                  statusEl.textContent = "Arahkan kamera ke QR Code Santri.";
+                }
+              });
+            }).catch(function () {
+              if (statusEl) {
+                statusEl.className = "qr-scan-status is-err";
+                statusEl.textContent = "Kamera tidak dapat diakses. Gunakan tombol pilih foto QR di bawah.";
+              }
+            });
+          },
+          willClose: function () {
+            if (fileInput) fileInput.onchange = null;
+            stopCamera().then(function () {
+              if (scanner) { try { scanner.clear(); } catch (e) { } }
+            });
+          }
+        });
+      }
+
+      $("#scanQrLoginBtn").addEventListener("click", openQrScannerModal);
 
       /* Tempel "SNT-XXXX" utuh tetap rapi karena prefix sudah tercetak */
   $("#santriIdInput").addEventListener("input", function (ev) {
@@ -3058,7 +3767,92 @@ var autoProgTimer = null;
         showLogin();
         setTimeout(function () { $("#santriIdInput").focus(); }, 60);
       }
-    })();
+  
+    /* ---------- PWA & Modal Instalasi Mobile ---------- */
+      var PWA_DISMISS_KEY = "simSantriPortal.pwaDismissAt";
+      var PWA_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+      var deferredPwaPrompt = null;
+
+      function isStandalonePwa() {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true;
+      }
+      function isMobilePwa() {
+        return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+          (window.innerWidth <= 760 && ("ontouchstart" in window || navigator.maxTouchPoints > 0));
+      }
+      function isIosSafariPwa() {
+        var ua = navigator.userAgent || "";
+        var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+        return ios && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      }
+      function canShowPwaPrompt() {
+        if (isStandalonePwa() || !isMobilePwa()) return false;
+        if (document.documentElement.classList.contains("auto-login")) return false;
+        if (window.Swal && Swal.isVisible()) return false;
+        try {
+          var last = Number(localStorage.getItem(PWA_DISMISS_KEY) || 0);
+          if (last && (Date.now() - last) < PWA_COOLDOWN_MS) return false;
+        } catch (e) { }
+        return true;
+      }
+      function openPwaModal(iosMode) {
+        var modal = $("#pwaInstallModal");
+        if (!modal || !canShowPwaPrompt()) return;
+        $("#pwaIosSteps").hidden = !iosMode;
+        $("#pwaDesc").hidden = !!iosMode;
+        $("#pwaInstallBtn").textContent = iosMode ? "Mengerti" : "Pasang";
+        modal.hidden = false;
+      }
+      function closePwaModal(rememberDismiss) {
+        var modal = $("#pwaInstallModal");
+        if (modal) modal.hidden = true;
+        if (rememberDismiss) {
+          try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch (e) { }
+        }
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+
+      window.addEventListener("beforeinstallprompt", function (ev) {
+        ev.preventDefault();
+        deferredPwaPrompt = ev;
+        setTimeout(function () {
+          if (deferredPwaPrompt) openPwaModal(false);
+        }, 2500);
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredPwaPrompt = null;
+        closePwaModal(false);
+        Toast.fire({ icon: "success", title: "Portal Santri berhasil dipasang" });
+      });
+
+      if (isIosSafariPwa()) {
+        setTimeout(function () { openPwaModal(true); }, 3500);
+      }
+
+      $("#pwaLaterBtn").addEventListener("click", function () { closePwaModal(true); });
+      $("#pwaInstallModal").addEventListener("click", function (ev) {
+        if (ev.target === this) closePwaModal(true);
+      });
+      $("#pwaInstallBtn").addEventListener("click", function () {
+        if (!deferredPwaPrompt) {
+          closePwaModal(true);
+          return;
+        }
+        var p = deferredPwaPrompt;
+        deferredPwaPrompt = null;
+        p.prompt();
+        p.userChoice.then(function (choice) {
+          closePwaModal(choice && choice.outcome !== "accepted");
+        }).catch(function () { closePwaModal(false); });
+      });
+      })();
     </script>
   </body>
   </html>
