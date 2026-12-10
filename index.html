@@ -481,6 +481,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
       .h-cell.on { background: var(--primary); border-color: var(--primary); color: #fff; }
       .h-cell.on:hover { filter: brightness(1.08); color: #fff; }
 
+      .hadits-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .hadits-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .hadits-legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .hadits-legend .hl-on {
+        background: var(--primary);
+        border: 1.5px solid var(--primary);
+      }
+      .hadits-legend .hl-off {
+        background: transparent;
+        border: 1.5px solid var(--line);
+      }
+
       /* ---- Target & catatan ---- */
       .note {
         border-left: 3px solid var(--gold);
@@ -2757,9 +2786,13 @@ var autoProgTimer = null;
             "</section>" +
           "</div>" +
 
-          '<section class="panel" aria-labelledby="haditsTitle">' +
+'<section class="panel" aria-labelledby="haditsTitle">' +
           '<div class="panel-head"><div><h2 id="haditsTitle">Hadits yang sudah disetorkan</h2><p class="panel-sub">' + hCount + " dari " + targetHadits + " hadits. Ketuk nomor hadits untuk melihat rincian.</p></div></div>" +
             '<div class="hadits-grid">' + hCells + "</div>" +
+            '<div class="hadits-legend">' +
+              '<span><i class="hl-on" aria-hidden="true"></i>Sudah disetorkan</span>' +
+              '<span><i class="hl-off" aria-hidden="true"></i>Belum ada setoran</span>' +
+            "</div>" +
           "</section>" +
 
 '<section class="panel" aria-labelledby="historyTitle">' +
