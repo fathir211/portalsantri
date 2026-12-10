@@ -1199,18 +1199,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="pwa-head">
           <img class="pwa-icon js-logo" src="./icon-192.png" alt="">
           <div>
-            <h3 id="pwaTitle" class="pwa-title">Pasang Portal Santri</h3>
+            <h3 id="pwaTitle" class="pwa-title">Instal Portal Santri</h3>
             <p class="pwa-sub">Akses lebih cepat dari layar utama HP</p>
           </div>
         </div>
-        <p class="pwa-desc" id="pwaDesc">Pasang sebagai aplikasi agar bisa dibuka satu ketukan tanpa mengetik alamat web.</p>
+        <p class="pwa-desc" id="pwaDesc">Instal sebagai aplikasi agar bisa dibuka satu ketukan tanpa mengetik alamat web.</p>
         <div class="pwa-steps" id="pwaIosSteps" hidden>
           1. Ketuk ikon <b>Bagikan</b> (kotak panah ke atas) di bawah Safari.<br>
           2. Gulir ke bawah lalu pilih <b>Tambah ke Layar Utama</b>.
         </div>
         <div class="pwa-actions">
           <button type="button" class="btn btn-ghost" id="pwaLaterBtn">Nanti saja</button>
-          <button type="button" class="btn" id="pwaInstallBtn">Pasang</button>
+          <button type="button" class="btn" id="pwaInstallBtn">Instal</button>
         </div>
       </div>
     </div>
@@ -1358,7 +1358,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
             try { return JSON.parse(text); }
             catch (e) {
               throw new PortalError("PARSE",
-                "Server membalas dengan format yang tidak dikenali. Pastikan kode portal santri sudah dipasang dan Web App sudah di-deploy versi baru.");
+                "Server membalas dengan format yang tidak dikenali. Pastikan kode portal santri sudah diinstal dan Web App sudah di-deploy versi baru.");
             }
           })
           .catch(function (err) {
@@ -3770,7 +3770,7 @@ $("#copyIdBtn").addEventListener("click", function () {
   
     /* ---------- PWA & Modal Instalasi Mobile ---------- */
       var PWA_DISMISS_KEY = "simSantriPortal.pwaDismissAt";
-      var PWA_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+var PWA_COOLDOWN_MS = 24 * 60 * 60 * 1000;
       var deferredPwaPrompt = null;
 
       function isStandalonePwa() {
@@ -3801,7 +3801,7 @@ $("#copyIdBtn").addEventListener("click", function () {
         if (!modal || !canShowPwaPrompt()) return;
         $("#pwaIosSteps").hidden = !iosMode;
         $("#pwaDesc").hidden = !!iosMode;
-        $("#pwaInstallBtn").textContent = iosMode ? "Mengerti" : "Pasang";
+        $("#pwaInstallBtn").textContent = iosMode ? "Mengerti" : "Instal";
         modal.hidden = false;
       }
       function closePwaModal(rememberDismiss) {
@@ -3829,7 +3829,7 @@ $("#copyIdBtn").addEventListener("click", function () {
       window.addEventListener("appinstalled", function () {
         deferredPwaPrompt = null;
         closePwaModal(false);
-        Toast.fire({ icon: "success", title: "Portal Santri berhasil dipasang" });
+        Toast.fire({ icon: "success", title: "Portal Santri berhasil diinstal" });
       });
 
       if (isIosSafariPwa()) {
