@@ -4828,35 +4828,32 @@ $("#copyIdBtn").addEventListener("click", function () {
           popup._i18nObs = obs;
         }
 
-        function wrapFire(orig, ctx) {
-          return function (opts) {
-            if (currentLang === "en" && opts && typeof opts === "object") {
-              var copy = Object.assign({}, opts);
-              if (copy.title) copy.title = trText(copy.title);
-              if (copy.text) copy.text = trText(copy.text);
-              if (copy.confirmButtonText) copy.confirmButtonText = trText(copy.confirmButtonText);
-              if (copy.cancelButtonText) copy.cancelButtonText = trText(copy.cancelButtonText);
-              if (copy.denyButtonText) copy.denyButtonText = trText(copy.denyButtonText);
-              if (copy.html) copy.html = trHtml(copy.html);
+       var origSwalFire = Swal.fire;
+        Swal.fire = function (opts) {
+          var self = this;
+          if (currentLang === "en" && opts && typeof opts === "object") {
+            var copy = Object.assign({}, opts);
+            if (copy.title) copy.title = trText(copy.title);
+            if (copy.text) copy.text = trText(copy.text);
+            if (copy.confirmButtonText) copy.confirmButtonText = trText(copy.confirmButtonText);
+            if (copy.cancelButtonText) copy.cancelButtonText = trText(copy.cancelButtonText);
+            if (copy.denyButtonText) copy.denyButtonText = trText(copy.denyButtonText);
+            if (copy.html) copy.html = trHtml(copy.html);
 
-              var origDidOpen = copy.didOpen;
-              copy.didOpen = function (popup) {
-                watchDynamicModal(popup);
-                if (origDidOpen) origDidOpen.apply(this, arguments);
-              };
-              var origWillClose = copy.willClose;
-              copy.willClose = function (popup) {
-                if (popup && popup._i18nObs) { popup._i18nObs.disconnect(); popup._i18nObs = null; }
-                if (origWillClose) origWillClose.apply(this, arguments);
-              };
-              return orig.call(ctx, copy);
-            }
-            return orig.apply(ctx, arguments);
-          };
-        }
-
-        Swal.fire = wrapFire(Swal.fire, Swal);
-        Toast.fire = wrapFire(Toast.fire, Toast);
+            var origDidOpen = copy.didOpen;
+            copy.didOpen = function (popup) {
+              watchDynamicModal(popup);
+              if (origDidOpen) origDidOpen.apply(this, arguments);
+            };
+            var origWillClose = copy.willClose;
+            copy.willClose = function (popup) {
+              if (popup && popup._i18nObs) { popup._i18nObs.disconnect(); popup._i18nObs = null; }
+              if (origWillClose) origWillClose.apply(this, arguments);
+            };
+            return origSwalFire.call(self, copy);
+          }
+          return origSwalFire.apply(self, arguments);
+        };
 
         var origValMsg = Swal.showValidationMessage;
         Swal.showValidationMessage = function (msg) {
