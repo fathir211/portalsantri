@@ -273,6 +273,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
       .chip-warn { background: #fdf3dc; border-color: transparent; color: #7a5410; }
       .chip-id { font-variant-numeric: tabular-nums; letter-spacing: .04em; cursor: pointer; }
       .chip-id:hover { border-color: var(--primary); }
+      .rank-delta {
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-delta.is-up { color: var(--primary); }
+.rank-delta.is-down { color: #b91c1c; }
     .chip-rank {
     display: inline-flex;
     align-items: center;
@@ -1724,6 +1732,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
         } catch (e) { }
       }
 
+      function rankDeltaHtml(delta) {
+  if (!Number.isInteger(delta) || delta === 0) return "";
+  return delta > 0
+    ? ' <span class="rank-delta is-up">▲' + delta + "</span>"
+    : ' <span class="rank-delta is-down">▼' + Math.abs(delta) + "</span>";
+}
+function rankDeltaNote(delta, dateStr) {
+  if (!Number.isInteger(delta) || delta === 0) return "";
+  var dir = delta > 0 ? ("Naik " + delta) : ("Turun " + Math.abs(delta));
+  return " • " + dir + " peringkat" + (dateStr ? " sejak " + dateStr : "");
+}
+
         function loadPortalRanking(data) {
         if (state.data !== data) return;
 
@@ -1735,17 +1755,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
           var box = document.getElementById("portalRanks");
           if (!box) return;
 
-          function chip(scope, label, value, title) {
-            var valid = Number.isInteger(value) && value > 0;
-            if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
-            return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(title) + '">' +
-              label + ' #' + value + '</button>';
-          }
+          function chip(scope, label, value, delta, title) {
+  var valid = Number.isInteger(value) && value > 0;
+  if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
+  var fullTitle = title + rankDeltaNote(delta, data.ranking.snapshotDate);
+  return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(fullTitle) + '">' +
+    label + ' #' + value + rankDeltaHtml(delta) + '</button>';
+}
 
-          box.innerHTML =
-            chip('global', 'Global Rank', data.ranking.globalRank, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
-            chip('local', 'Local Rank', data.ranking.localRank,
-              data.ranking.rombel ? 'Rombel ' + data.ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Ranking belum tersedia');
+box.innerHTML =
+  chip('global', 'Global Rank', data.ranking.globalRank, data.ranking.globalDelta, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
+  chip('local', 'Local Rank', data.ranking.localRank, data.ranking.localDelta,
+    data.ranking.rombel ? 'Rombel ' + data.ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Ranking belum tersedia');
         }
 
         if (!data.rankingPending) return;
@@ -2714,12 +2735,14 @@ var autoProgTimer = null;
           ? '<p class="panel-sub">Menampilkan riwayat terbaru saja. Riwayat lengkap tersedia di rapor.</p>' : "";
 
         var ranking = d.ranking || {};
-        function rankChip(scope, label, value, title) {
-          if (d.rankingPending) return '<span class="chip rank-loading" aria-label="' + label + ' sedang dimuat">' + label + '<span class="rank-skeleton" aria-hidden="true"></span></span>';
-          var valid = Number.isInteger(value) && value > 0;
-          if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
-          return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(title) + '">' + label + ' #' + value + '</button>';
-        }
+function rankChip(scope, label, value, delta, title) {
+  if (d.rankingPending) return '<span class="chip rank-loading" aria-label="' + label + ' sedang dimuat">' + label + '<span class="rank-skeleton" aria-hidden="true"></span></span>';
+  var valid = Number.isInteger(value) && value > 0;
+  if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
+  var fullTitle = title + rankDeltaNote(delta, ranking.snapshotDate);
+  return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(fullTitle) + '">' +
+    label + ' #' + value + rankDeltaHtml(delta) + '</button>';
+}
 
         $("#dashboard").innerHTML =
           '<section class="identity">' +
@@ -2733,8 +2756,8 @@ var autoProgTimer = null;
                 '<div class="profile-info">' +
                   "<h1>" + esc(p.nama) + "</h1>" +
   '<div id="portalRanks" class="chips profile-ranks" aria-label="Peringkat santri" aria-live="polite">' +
-                    rankChip('global', 'Global Rank', ranking.globalRank, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
-                    rankChip('local', 'Local Rank', ranking.localRank, ranking.rombel ? 'Rombel ' + ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Rombel belum tersedia') +
+                   rankChip('global', 'Global Rank', ranking.globalRank, ranking.globalDelta, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
+rankChip('local', 'Local Rank', ranking.localRank, ranking.localDelta, ranking.rombel ? 'Rombel ' + ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Rombel belum tersedia') +
                   '</div>' +
                 '</div>' +
               "</div>" +
