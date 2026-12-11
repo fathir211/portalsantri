@@ -422,6 +422,29 @@ html[data-theme="dark"] .sync-status[data-sync="offline"] .sync-dot {
 .rank-delta.is-up { color: var(--primary); }
 .rank-delta.is-down { color: #b91c1c; }
 
+html[data-theme="dark"] .rank-delta.is-down { color: #f87171; }
+.rank-delta {
+  display: inline-flex;
+  align-items: center;
+}
+.rank-delta-mask {
+  display: inline-block;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.rank-delta-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.rank-delta-step {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+
 .chip-rank {
   display: inline-flex;
   align-items: center;
@@ -2265,6 +2288,68 @@ function rankDeltaNote(delta, dateStr) {
   return " • " + dir + " peringkat" + (dateStr ? " sejak " + dateStr : "");
 }
 
+var lastAnimatedRankKey = "";
+
+function rankAnimSignature(data) {
+  if (!data || data.rankingPending || !data.ranking) return "";
+  var sid = (data.profile && data.profile.santriId) || state.santriId || "";
+  var r = data.ranking;
+  if (!r.globalDelta && !r.localDelta) return "";
+  return [sid, r.globalRank || 0, r.globalDelta || 0, r.localRank || 0, r.localDelta || 0].join(":");
+}
+
+function animatePortalRanks(data) {
+  var sig = rankAnimSignature(data);
+  if (!sig || sig === lastAnimatedRankKey) return;
+  lastAnimatedRankKey = sig;
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var box = document.getElementById("portalRanks");
+  if (!box) return;
+
+  $$(".chip-rank", box).forEach(function (btn) {
+    var deltaEl = btn.querySelector(".rank-delta");
+    if (!deltaEl) return;
+
+    var isUp = deltaEl.classList.contains("is-up");
+    var target = parseInt(String(deltaEl.textContent || "").replace(/\D+/g, ""), 10);
+    if (!isFinite(target) || target <= 0) return;
+
+    var arrow = isUp ? "▲" : "▼";
+    var start = Math.max(0, target - 6);
+    var steps = [];
+    for (var n = start; n <= target; n++) steps.push(n);
+    if (!isUp) steps.reverse();
+
+    var offset = ((steps.length - 1) * 1.25) + "em";
+    var startY = isUp ? "translateY(0)" : ("translateY(-" + offset + ")");
+    var endY = isUp ? ("translateY(-" + offset + ")") : "translateY(0)";
+    var delay = btn.getAttribute("data-rank-scope") === "local" ? 180 : 60;
+
+    deltaEl.innerHTML =
+      '<span>' + arrow + '</span>' +
+      '<span class="rank-delta-mask">' +
+        '<span class="rank-delta-reel" style="transform:' + startY + '">' +
+          steps.map(function (v) { return '<span class="rank-delta-step">' + v + '</span>'; }).join("") +
+        '</span>' +
+      '</span>';
+
+    var reel = deltaEl.querySelector(".rank-delta-reel");
+    if (!reel) return;
+    void reel.offsetHeight;
+
+    setTimeout(function () {
+      reel.style.transition = "transform 580ms cubic-bezier(.22, 1, .36, 1)";
+      reel.style.transform = endY;
+    }, delay);
+
+    setTimeout(function () {
+      deltaEl.textContent = arrow + target;
+    }, delay + 720);
+  });
+}
+
         function loadPortalRanking(data) {
         if (state.data !== data) return;
 
@@ -2277,17 +2362,20 @@ function rankDeltaNote(delta, dateStr) {
           if (!box) return;
 
           function chip(scope, label, value, delta, title) {
-  var valid = Number.isInteger(value) && value > 0;
-  if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
-  var fullTitle = title + rankDeltaNote(delta, data.ranking.snapshotDate);
-  return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(fullTitle) + '">' +
-    label + ' #' + value + rankDeltaHtml(delta) + '</button>';
-}
+            var valid = Number.isInteger(value) && value > 0;
+            if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
+            var fullTitle = title + rankDeltaNote(delta, data.ranking.snapshotDate);
+            var dAttr = Number.isInteger(delta) ? delta : 0;
+            return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" data-rank-val="' + value + '" data-rank-delta="' + dAttr + '" title="' + esc(fullTitle) + '">' +
+              label + ' <span class="rank-val">#' + value + '</span>' + rankDeltaHtml(delta) + '</button>';
+          }
 
-box.innerHTML =
-  chip('global', 'Global Rank', data.ranking.globalRank, data.ranking.globalDelta, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
-  chip('local', 'Local Rank', data.ranking.localRank, data.ranking.localDelta,
-    data.ranking.rombel ? 'Rombel ' + data.ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Ranking belum tersedia');
+          box.innerHTML =
+            chip('global', 'Global Rank', data.ranking.globalRank, data.ranking.globalDelta, 'Seluruh santri • ketuk untuk lihat sekitar peringkat') +
+            chip('local', 'Local Rank', data.ranking.localRank, data.ranking.localDelta,
+              data.ranking.rombel ? 'Rombel ' + data.ranking.rombel + ' • ketuk untuk lihat sekitar peringkat' : 'Ranking belum tersedia');
+
+          animatePortalRanks(data);
         }
 
         if (!data.rankingPending) return;
@@ -3404,8 +3492,9 @@ function rankChip(scope, label, value, delta, title) {
   var valid = Number.isInteger(value) && value > 0;
   if (!valid) return '<span class="chip" title="' + esc(title) + '">' + label + ' —</span>';
   var fullTitle = title + rankDeltaNote(delta, ranking.snapshotDate);
-  return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(fullTitle) + '">' +
-    label + ' #' + value + rankDeltaHtml(delta) + '</button>';
+  var dAttr = Number.isInteger(delta) ? delta : 0;
+  return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" data-rank-val="' + value + '" data-rank-delta="' + dAttr + '" title="' + esc(fullTitle) + '">' +
+    label + ' <span class="rank-val">#' + value + '</span>' + rankDeltaHtml(delta) + '</button>';
 }
 
         $("#dashboard").innerHTML =
@@ -3529,6 +3618,7 @@ $("#periodSelect").value = periode.id || "ALL";
         bindDashboard();
       bindFoto();
       applyDashboardI18n();
+      animatePortalRanks(d);
       }
 
       function segBtn(value, label) {
@@ -4617,6 +4707,7 @@ $("#copyIdBtn").addEventListener("click", function () {
           if (!r.isConfirmed) return;
           clearSession();
           clearDashCache();
+          lastAnimatedRankKey = "";
 syncState.status = "online";
 syncState.syncedAt = 0;
           state.santriId = ""; state.data = null; state.filter = "all"; state.query = "";
@@ -4635,6 +4726,7 @@ syncState.syncedAt = 0;
     $("#refreshBtn").addEventListener("click", function () {
         if (!state.santriId) return;
         rankAllCache = {};
+        lastAnimatedRankKey = "";
         var per = state.data && state.data.periode ? state.data.periode.id : "";
         loadPortal(state.santriId, { refresh: true, periodeId: per || undefined });
       });
