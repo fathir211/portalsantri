@@ -5063,61 +5063,69 @@ syncState.syncedAt = 0;
             .replace(/>No\. WA \(opsional\)</g, ">WhatsApp No. (optional)<");
         }
 
-        function watchDynamicModal(popup) {
+       function watchDynamicModal(popup) {
           if (!popup || typeof MutationObserver === "undefined") return;
-          var busy = false;
+          var obs = null;
+          var obsOpts = { childList: true, subtree: true, characterData: true };
+
+          function setIfChanged(el, next) {
+            if (el && el.textContent !== next) el.textContent = next;
+          }
+
           var sync = function () {
-            if (busy || currentLang !== "en") return;
-            busy = true;
+            if (currentLang !== "en") return;
+            if (obs) obs.disconnect();
             try {
               var note = popup.querySelector("#rankCountNote");
               if (note) {
-                note.textContent = note.textContent
+                setIfChanged(note, note.textContent
                   .replace("Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu.", "Showing up to 3 ranks above and 3 below your position.")
                   .replace(/^Menampilkan semua (\d+) santri · posisimu di #(.+)$/, "Showing all $1 students · your rank #$2")
-                  .replace("Gagal memuat semua santri.", "Failed to load all students.");
+                  .replace("Gagal memuat semua santri.", "Failed to load all students."));
               }
               var rBtn = popup.querySelector("#rankMoreBtn");
               if (rBtn) {
-                rBtn.textContent = rBtn.textContent
+                setIfChanged(rBtn, rBtn.textContent
                   .replace("Tampilkan semua santri", "Show all students")
                   .replace("Memuat semua santri...", "Loading all students...")
-                  .replace("Tampilkan ringkas", "Show compact view");
+                  .replace("Tampilkan ringkas", "Show compact view"));
               }
               var rList = popup.querySelector("#rankListBox");
               if (rList) {
                 $$("li", rList).forEach(function (li) {
                   var nm = $(".rank-name", li);
                   if (nm && nm.firstChild && nm.firstChild.nodeType === 3) {
-                    nm.firstChild.nodeValue = nm.firstChild.nodeValue.replace(" (Kamu)", " (You)");
+                    var nextNm = nm.firstChild.nodeValue.replace(" (Kamu)", " (You)");
+                    if (nm.firstChild.nodeValue !== nextNm) nm.firstChild.nodeValue = nextNm;
                   }
                   var sm = $("small", li);
                   if (sm && sm.textContent.indexOf("Kelas ") === 0) {
-                    sm.textContent = "Class " + sm.textContent.slice(6);
+                    setIfChanged(sm, "Class " + sm.textContent.slice(6));
                   }
                 });
               }
               ["#juzMoreBtn", "#haditsMoreBtn"].forEach(function (sel) {
                 var b = popup.querySelector(sel);
                 if (!b) return;
-                b.textContent = b.textContent
+                setIfChanged(b, b.textContent
                   .replace("Tampilkan lebih sedikit", "Show less")
-                  .replace(/^Tampilkan semua riwayat \((\d+) lainnya\)$/, "Show all history ($1 more)");
+                  .replace(/^Tampilkan semua riwayat \((\d+) lainnya\)$/, "Show all history ($1 more)"));
               });
               var qrSt = popup.querySelector("#qrScanStatus");
               if (qrSt) {
-                qrSt.textContent = qrSt.textContent
+                setIfChanged(qrSt, qrSt.textContent
                   .replace("Arahkan kamera ke QR Code Santri.", "Point the camera at the Student QR Code.")
                   .replace("Membaca QR dari foto...", "Reading QR from photo...")
                   .replace("Kamera tidak dapat diakses. Gunakan tombol pilih foto QR di bawah.", "Camera unavailable. Use the gallery button below.")
-                  .replace("QR tidak terbaca dari foto ini. Coba foto yang lebih jelas.", "Could not read QR from this photo. Try a clearer image.");
+                  .replace("QR tidak terbaca dari foto ini. Coba foto yang lebih jelas.", "Could not read QR from this photo. Try a clearer image."));
               }
             } finally {
-              busy = false;
+              if (obs) obs.observe(popup, obsOpts);
             }
           };
-          var obs = new MutationObserver(sync);
-          obs.observe(popup, { childList: true, subtree: true, characterData: true });
+
+          obs = new MutationObserver(sync);
+          obs.observe(popup, obsOpts);
           popup._i18nObs = obs;
         }
 
