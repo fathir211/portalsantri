@@ -4120,12 +4120,12 @@ $("#copyIdBtn").addEventListener("click", function () {
       var fromUrl = normalizeId(urlParams.get("id") || "");
       var fromQr = urlParams.get("from") === "qr";
 
-      if (fromUrl) {
+    if (fromUrl) {
         if (history.replaceState) history.replaceState(null, "", location.pathname);
         $("#santriIdInput").value = fromUrl.replace(/^SNT-/, "");
-        $("#rememberInput").checked = true;
+        $("#rememberInput").checked = false;
         startAutoProgress(fromQr);
-        loadPortal(fromUrl, { remember: true, fromUrl: true });
+        loadPortal(fromUrl, { remember: false, fromUrl: true });
       } else if (saved && saved.id) {
         finishAutoLogin();
         $("#rememberInput").checked = !!saved.remember;
