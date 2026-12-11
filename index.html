@@ -723,6 +723,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .identity .profile-row h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .identity .profile-info { flex: 1; min-width: 0; }
   .identity .profile-ranks { margin-top: 8px; }
+  .identity .meta-group { display: contents; }
+  .identity .meta-group > .chip { gap: 0; }
+  .identity .meta-prefix { margin-right: .3em; }
+  .profile-ranks .chip {
+    background: var(--surface);
+    color: var(--deep);
+    font-weight: 700;
+    border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+    box-shadow: 0 2px 6px rgba(11, 61, 44, .07);
+  }
+  .profile-ranks .chip-rank::after {
+    color: var(--primary);
+    opacity: .85;
+  }
   .avatar { position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--surface); background: var(--soft); color: var(--deep); font-weight: 800; font-size: 26px; padding: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
   .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
   .avatar .cam { position: absolute; right: -3px; bottom: -3px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); color: var(--primary); border: 2px solid var(--primary); display: grid; place-items: center; }
@@ -756,30 +770,102 @@ button, input, select, textarea { font: inherit; color: inherit; }
         .top-actions .btn-sm { padding: 8px 11px; font-size: 13px; min-height: 36px; }
         .top-actions .label { display: none; }
 
-        /* Identitas, avatar & chip ranking lebih proporsional */
+       /* Identitas, avatar & chip ranking (Opsi 1 khusus mobile) */
         .identity { grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
-        .greet { font-size: 13px; margin-bottom: 6px; }
-        .identity .profile-row {
+        .identity > div:first-child {
           display: grid;
           grid-template-columns: 56px minmax(0, 1fr);
-          align-items: center;
-          gap: 10px 12px;
-          margin-bottom: 8px;
+          column-gap: 12px;
         }
-        .identity .profile-info { display: contents; }
-        .avatar { width: 56px; height: 56px; font-size: 20px; }
+        .greet { grid-column: 1 / -1; grid-row: 1; font-size: 13px; margin-bottom: 8px; }
+        .identity .profile-row,
+        .identity .profile-info,
+        .identity > div:first-child > .chips { display: contents; }
+
+        .avatar {
+          grid-column: 1;
+          grid-row: 2 / span 2;
+          align-self: start;
+          width: 56px;
+          height: 56px;
+          font-size: 20px;
+        }
         .avatar .cam { width: 22px; height: 22px; right: -2px; bottom: -2px; }
         .avatar .cam svg { width: 12px; height: 12px; }
-        .identity h1 { font-size: clamp(20px, 5.6vw, 24px); line-height: 1.15; }
+
+        .identity h1 {
+          grid-column: 2;
+          grid-row: 2;
+          align-self: end;
+          font-size: clamp(20px, 5.6vw, 24px);
+          line-height: 1.15;
+          margin: 0;
+        }
+
+       /* Nama kelas • Aktif di bawah nama (sebelah kanan avatar) */
+        .identity .meta-prefix { display: none; }
+        .identity .meta-group {
+          grid-column: 2;
+          grid-row: 3;
+          align-self: start;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 2px 6px;
+          margin-top: 4px;
+        }
+        .identity .meta-group > .chip:first-child {
+          background: transparent;
+          border: 0;
+          padding: 0;
+          font-size: 12.5px;
+          font-weight: 600;
+          color: var(--muted);
+        }
+        .identity .meta-group .chip-ok,
+        .identity .meta-group .chip-warn {
+          background: transparent;
+          border: 0;
+          padding: 0;
+          gap: 6px;
+          font-size: 12.5px;
+          font-weight: 700;
+        }
+        .identity .meta-group .chip-ok { color: var(--primary); }
+        .identity .meta-group .chip-warn { color: #b45309; }
+        .identity .meta-group .chip-ok::before,
+        .identity .meta-group .chip-warn::before {
+          content: "•";
+          color: var(--muted);
+          font-weight: 600;
+        }
+
+        /* Global & Local Rank tetap 1 baris penuh di bawah avatar */
         .identity .profile-ranks {
           grid-column: 1 / -1;
-          margin-top: 2px;
+          grid-row: 4;
+          margin-top: 12px;
           gap: 6px;
           flex-wrap: nowrap;
         }
+        .profile-ranks .chip { padding: 5px 10px; font-size: 11.5px; }
+
+        /* ID Santri & status setor di bawah Rank */
+        .identity .chip-id {
+          grid-column: 1 / -1;
+          grid-row: 5;
+          justify-self: start;
+          margin-top: 8px;
+        }
+        .activity-note {
+          grid-column: 1 / -1;
+          grid-row: 6;
+          margin-top: 8px;
+          font-size: 12.5px;
+        }
+
         .chips { gap: 6px; }
         .chip { padding: 4px 10px; font-size: 12px; }
-        .profile-ranks .chip { padding: 4px 9px; font-size: 11.5px; }
 
         /* Periode */
         .period-box label { font-size: 12px; margin-bottom: 4px; }
@@ -2682,9 +2768,9 @@ var autoProgTimer = null;
           })
         ).join("");
 
-        var statusChip = p.active
-          ? '<span class="chip chip-ok">Santri aktif</span>'
-          : '<span class="chip chip-warn">Status: ' + esc(p.status || "Tidak aktif") + "</span>";
+var statusChip = p.active
+          ? '<span class="chip chip-ok"><span class="meta-prefix">Santri</span>Aktif</span>'
+          : '<span class="chip chip-warn"><span class="meta-prefix">Status:</span>' + esc(p.status || "Tidak aktif") + "</span>";
 
         var muhafizhText = (p.muhafizh && p.muhafizh.length) ? p.muhafizh.join(", ") : "";
 
@@ -2775,10 +2861,12 @@ rankChip('local', 'Local Rank', ranking.localRank, ranking.localDelta, ranking.r
                   '</div>' +
                 '</div>' +
               "</div>" +
-              '<div class="chips">' +
-                '<span class="chip">Kelas ' + esc(p.kelas || "-") + "</span>" +
-                statusChip +
-              '<button type="button" class="chip chip-id chip-rank" id="copyIdBtn" title="Tampilkan QR login & salin ID">' + esc(p.santriId) + "</button>" +
+'<div class="chips">' +
+                '<span class="meta-group">' +
+                  '<span class="chip"><span class="meta-prefix">Kelas</span>' + esc(p.kelas || "-") + "</span>" +
+                  statusChip +
+                "</span>" +
+                '<button type="button" class="chip chip-id chip-rank" id="copyIdBtn" title="Tampilkan QR login & salin ID">' + esc(p.santriId) + "</button>" +
               "</div>" +
               activityHtml +
             "</div>" +
