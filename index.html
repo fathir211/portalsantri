@@ -327,6 +327,52 @@ button, input, select, textarea { font: inherit; color: inherit; }
         margin-bottom: 28px;
       }
       .greet { color: var(--muted); font-size: 15px; margin: 0 0 2px; }
+      .sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+  margin: 0 0 6px;
+  flex-wrap: wrap;
+}
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  background: #9ca3af;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.sync-status[data-sync="online"] .sync-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, .18);
+}
+.sync-status[data-sync="offline"] .sync-dot {
+  background: #9ca3af;
+  box-shadow: none;
+}
+.sync-status[data-sync="syncing"] .sync-dot {
+  background: #eab308;
+  animation: syncPulse 1.2s ease-in-out infinite;
+}
+.sync-status[data-sync="error"] .sync-dot {
+  background: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, .18);
+}
+html[data-theme="dark"] .sync-status[data-sync="online"] .sync-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .22);
+}
+html[data-theme="dark"] .sync-status[data-sync="offline"] .sync-dot {
+  background: #6b7280;
+}
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .38; transform: scale(.82); }
+}
       .identity h1 {
         font-size: clamp(28px, 4.4vw, 42px);
         line-height: 1.1;
@@ -1644,6 +1690,120 @@ button, input, select, textarea { font: inherit; color: inherit; }
         shown: CONFIG.PAGE_SIZE
       };
 
+      var DASH_CACHE_KEY = "simSantriPortal.dashCache";
+var portalReqSeq = 0;
+var syncState = { status: "online", syncedAt: 0 };
+
+function isEnLang() {
+  try {
+    if (document.documentElement.getAttribute("lang") === "en") return true;
+    return localStorage.getItem("simSantriPortal.lang") === "en";
+  } catch (e) { return false; }
+}
+
+function formatSyncTime(ts) {
+  if (!ts) return "";
+  var d = new Date(ts);
+  if (isNaN(d.getTime())) return "";
+  var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+  var timeStr = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  if (sameDay) return timeStr;
+
+  var monthsId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return isEnLang()
+    ? (monthsEn[d.getMonth()] + " " + d.getDate() + ", " + timeStr)
+    : (d.getDate() + " " + monthsId[d.getMonth()] + ", " + timeStr);
+}
+
+function getSyncStatusInfo() {
+  var en = isEnLang();
+  var t = formatSyncTime(syncState.syncedAt);
+  var mode = syncState.status || "online";
+  if (mode !== "syncing" && typeof navigator !== "undefined" && navigator.onLine === false) {
+    mode = "offline";
+  }
+
+  var text = "";
+  if (mode === "syncing") {
+    text = en ? "Updating data..." : "Sedang memperbarui data...";
+  } else if (mode === "offline") {
+    text = en
+      ? (t ? "Offline mode · Last synced at " + t : "Offline mode")
+      : (t ? "Mode offline · Terakhir sinkronisasi pada " + t : "Mode offline");
+  } else if (mode === "error") {
+    text = en
+      ? (t ? "Update failed · Last synced at " + t : "Update failed")
+      : (t ? "Gagal memperbarui · Terakhir sinkronisasi pada " + t : "Gagal memperbarui");
+  } else {
+    text = en
+      ? (t ? "Online · Last synced at " + t : "Online")
+      : (t ? "Online · Terakhir sinkronisasi pada " + t : "Online");
+  }
+  return { mode: mode, text: text };
+}
+
+function syncStatusHtml() {
+  var info = getSyncStatusInfo();
+  return '<p class="greet sync-status" id="syncStatus" data-sync="' + info.mode + '" aria-live="polite">' +
+    '<span class="sync-dot" aria-hidden="true"></span>' +
+    '<span class="sync-text">' + esc(info.text) + '</span>' +
+  '</p>';
+}
+
+function updateSyncStatus(mode, syncedAt) {
+  if (mode) syncState.status = mode;
+  if (syncedAt) syncState.syncedAt = syncedAt;
+  var el = document.getElementById("syncStatus");
+  if (!el) return;
+  var info = getSyncStatusInfo();
+  el.setAttribute("data-sync", info.mode);
+  var txt = el.querySelector(".sync-text");
+  if (txt) txt.textContent = info.text;
+}
+
+function dashCacheKey(santriId, periodeId) {
+  return String(santriId || "").toUpperCase() + "::" + (periodeId || "DEFAULT");
+}
+
+function readDashCacheStore() {
+  try {
+    var raw = localStorage.getItem(DASH_CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function readDashCache(santriId, periodeId) {
+  var store = readDashCacheStore();
+  var item = store[dashCacheKey(santriId, periodeId)];
+  return (item && item.data && item.data.profile) ? item : null;
+}
+
+function writeDashCache(santriId, periodeId, payload, ts) {
+  try {
+    var store = readDashCacheStore();
+    var entry = { data: payload, syncedAt: ts || Date.now() };
+    var exactPer = periodeId || (payload && payload.periode ? payload.periode.id : "");
+    if (exactPer) store[dashCacheKey(santriId, exactPer)] = entry;
+    if (!periodeId) store[dashCacheKey(santriId, "DEFAULT")] = entry;
+
+    var keys = Object.keys(store);
+    if (keys.length > 6) {
+      keys.sort(function (a, b) { return (store[a].syncedAt || 0) - (store[b].syncedAt || 0); });
+      while (keys.length > 6) { delete store[keys.shift()]; }
+    }
+    localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+
+function clearDashCache() {
+  try { localStorage.removeItem(DASH_CACHE_KEY); } catch (e) {}
+}
+
       var $ = function (sel, root) { return (root || document).querySelector(sel); };
       var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -2315,85 +2475,123 @@ var autoProgTimer = null;
       }
 
       /* ---------- Masuk & muat data ---------- */
-   function loadPortal(id, opts) {
-        opts = opts || {};
-        var body = { action: "santri_portal_login", santriId: id, deferRanking: true };
-        if (opts.periodeId) body.periodeId = opts.periodeId;
-        if (opts.refresh) body.refresh = true;
+  function loadPortal(id, opts) {
+  opts = opts || {};
+  var reqSeq = ++portalReqSeq;
+  var body = { action: "santri_portal_login", santriId: id, deferRanking: true };
+  if (opts.periodeId) body.periodeId = opts.periodeId;
+  if (opts.refresh) body.refresh = true;
 
-        var hasDash = !!(state.data && $("#dashboard .identity"));
-        var useSkeleton = !opts.fromUrl && (opts.silent || ((opts.periodeId || opts.refresh) && hasDash));
-        var keepIdentity = useSkeleton && !opts.silent && hasDash;
+ var allowCache = !!(opts.silent || opts.periodeId || opts.refresh || opts.bgSync);
+  var cached = allowCache ? readDashCache(id, opts.periodeId) : null;
+  var hasCache = !!cached;
+  var isOffline = (typeof navigator !== "undefined" && navigator.onLine === false);
 
-        if (useSkeleton) {
-          setRefreshBusy(true);
-          renderDashboardSkeleton(keepIdentity);
-          if (!keepIdentity) showApp();
-        } else if (!opts.fromUrl) {
-          showLoading(
-            opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : "Memeriksa ID santri"),
-            opts.periodeId && !opts.refresh ? "Menghitung ulang setoran pada periode ini." : "Mohon tunggu, data setoran sedang disiapkan."
-          );
-        }
+  if (hasCache) {
+    var isNewCached = state.santriId !== cached.data.profile.santriId;
+    state.santriId = cached.data.profile.santriId;
+    state.data = cached.data;
+    if (isNewCached) { state.filter = "all"; state.query = ""; }
+    syncState.syncedAt = cached.syncedAt;
+    syncState.status = isOffline ? "offline" : "syncing";
 
-        return callApi(body).then(function (res) {
-          setRefreshBusy(false);
-          if (!res || !res.success) {
-            finishAutoLogin();
-            if (opts.silent || opts.fromUrl) { clearSession(); showLogin(); }
-            else if (keepIdentity && state.data) { renderDashboard(); }
-            resetPeriodSelect();
-            var code = (res && res.code) || "ERROR";
-            return Swal.fire({
-              icon: code === "BUSY" || code === "NO_ACCESS" || code === "DISABLED" ? "warning" : "error",
-              title: ERROR_TITLE[code] || "Gagal memuat data",
-              text: (res && res.message) || "Terjadi kesalahan yang tidak diketahui.",
-              confirmButtonText: "Mengerti"
-            }).then(function () {
-              if (!opts.silent && !opts.periodeId) $("#santriIdInput").focus();
-              return false;
-            });
-          }
+    applyBranding(cached.data.branding);
+    renderDashboard();
+    showApp();
+    finishAutoLogin(opts.fromUrl);
+    Swal.close();
 
-          var isNewLogin = state.santriId !== res.profile.santriId;
-          state.santriId = res.profile.santriId;
-          state.data = res;
-          if (isNewLogin) { state.filter = "all"; state.query = ""; }
-          if (!opts.periodeId && !opts.refresh) writeSession(res.profile.santriId, opts.remember);
+    if (isOffline) {
+      return Promise.resolve(true);
+    }
+  } else {
+    if (opts.refresh && state.data) {
+      updateSyncStatus("syncing");
+    } else if (opts.periodeId && state.data && typeof renderDashboardSkeleton === "function") {
+      renderDashboardSkeleton(true);
+    } else if (opts.silent && typeof renderDashboardSkeleton === "function") {
+      showApp();
+      renderDashboardSkeleton(false);
+    } else if (!opts.fromUrl) {
+      showLoading(
+        opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : "Memeriksa ID santri"),
+        opts.periodeId && !opts.refresh ? "Menghitung ulang setoran pada periode ini." : "Mohon tunggu, data setoran sedang disiapkan."
+      );
+    }
+  }
 
-          if (opts.fromUrl) setAutoProgress(92, "Menyiapkan tampilan...");
-          applyBranding(res.branding);
-          renderDashboard();
-          showApp();
-          finishAutoLogin(opts.fromUrl);
-          Swal.close();
-          schedulePwaModal(3000);
-          setTimeout(function () { loadPortalRanking(res); }, 0);
 
-          /* Catat masuk baru; Perbarui dan ganti periode tidak ikut dicatat */
-          if (!opts.periodeId && !opts.refresh) sendPortalLog(res.profile.santriId, opts);
+  return callApi(body).then(function (res) {
+    if (reqSeq !== portalReqSeq) return false;
 
-          if (!opts.silent && !opts.periodeId && !opts.refresh) {
-            Toast.fire({ icon: "success", title: "Assalamu'alaikum, " + firstName(res.profile.nama) });
-          } else if (opts.refresh) {
-            Toast.fire({ icon: "success", title: "Data diperbarui" });
-          }
-          return true;
-        }).catch(function (err) {
-          setRefreshBusy(false);
-          finishAutoLogin();
-          if (opts.silent && err.code !== "NETWORK" && err.code !== "TIMEOUT") { clearSession(); }
-          if (opts.silent || opts.fromUrl) showLogin();
-          else if (keepIdentity && state.data) { renderDashboard(); }
-          resetPeriodSelect();
-          return Swal.fire({
-            icon: "error",
-            title: ERROR_TITLE[err.code] || "Gagal memuat data",
-            text: err.message || String(err),
-            confirmButtonText: "Tutup"
-          }).then(function () { return false; });
-        });
+    if (!res || !res.success) {
+      if (hasCache || (opts.refresh && state.data)) {
+        updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+        return false;
       }
+      finishAutoLogin();
+      if (opts.silent || opts.fromUrl) { clearSession(); showLogin(); }
+      resetPeriodSelect();
+      var code = (res && res.code) || "ERROR";
+      return Swal.fire({
+        icon: code === "BUSY" || code === "NO_ACCESS" || code === "DISABLED" ? "warning" : "error",
+        title: ERROR_TITLE[code] || "Gagal memuat data",
+        text: (res && res.message) || "Terjadi kesalahan yang tidak diketahui.",
+        confirmButtonText: "Mengerti"
+      }).then(function () {
+        if (!opts.silent && !opts.periodeId) $("#santriIdInput").focus();
+        return false;
+      });
+    }
+
+    var now = Date.now();
+    var isNewLogin = state.santriId !== res.profile.santriId;
+    state.santriId = res.profile.santriId;
+    state.data = res;
+    if (isNewLogin) { state.filter = "all"; state.query = ""; }
+    if (!opts.periodeId && !opts.refresh) writeSession(res.profile.santriId, opts.remember);
+
+    writeDashCache(res.profile.santriId, opts.periodeId, res, now);
+    syncState.status = "online";
+    syncState.syncedAt = now;
+
+    if (opts.fromUrl && !hasCache) setAutoProgress(92, "Menyiapkan tampilan...");
+    applyBranding(res.branding);
+    renderDashboard();
+    showApp();
+    finishAutoLogin(opts.fromUrl);
+    Swal.close();
+    schedulePwaModal(3000);
+    setTimeout(function () { loadPortalRanking(res); }, 0);
+
+    if (!opts.periodeId && !opts.refresh && !opts.bgSync) sendPortalLog(res.profile.santriId, opts);
+
+    if (!opts.silent && !opts.periodeId && !opts.refresh && !opts.bgSync) {
+      Toast.fire({ icon: "success", title: "Assalamu'alaikum, " + firstName(res.profile.nama) });
+    } else if (opts.refresh) {
+      Toast.fire({ icon: "success", title: "Data diperbarui" });
+    }
+    return true;
+  }).catch(function (err) {
+    if (reqSeq !== portalReqSeq) return false;
+
+    if (hasCache || (opts.refresh && state.data)) {
+      updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+      return false;
+    }
+
+    finishAutoLogin();
+    if (opts.silent && err.code !== "NETWORK" && err.code !== "TIMEOUT") { clearSession(); }
+    if (opts.silent || opts.fromUrl) showLogin();
+    resetPeriodSelect();
+    return Swal.fire({
+      icon: "error",
+      title: ERROR_TITLE[err.code] || "Gagal memuat data",
+      text: err.message || String(err),
+      confirmButtonText: "Tutup"
+    }).then(function () { return false; });
+  });
+}
 
       function resetPeriodSelect() {
         var sel = document.getElementById("periodSelect");
@@ -3213,7 +3411,7 @@ function rankChip(scope, label, value, delta, title) {
         $("#dashboard").innerHTML =
           '<section class="identity">' +
             "<div>" +
-              '<p class="greet">Assalamu\'alaikum,</p>' +
+syncStatusHtml() +
                         '<div class="profile-row">' +
                 '<button type="button" class="avatar" id="avatarBtn" aria-label="Tambah atau ganti foto profil" title="Tambah atau ganti foto profil">' +
                   '<img id="avatarImg" alt="Foto profil" hidden><span id="avatarInit">' + esc(initials(p.nama)) + '</span>' +
@@ -4418,6 +4616,9 @@ $("#copyIdBtn").addEventListener("click", function () {
         }).then(function (r) {
           if (!r.isConfirmed) return;
           clearSession();
+          clearDashCache();
+syncState.status = "online";
+syncState.syncedAt = 0;
           state.santriId = ""; state.data = null; state.filter = "all"; state.query = "";
           state._entries = []; state._juz = null; state._hadits = null;
           $("#dashboard").innerHTML = "";
@@ -5214,6 +5415,16 @@ var PWA_COOLDOWN_MS = 24 * 60 * 60 * 1000;
         p.userChoice.then(function (choice) {
           closePwaModal(choice && choice.outcome !== "accepted");
         }).catch(function () { closePwaModal(false); });
+      });
+   window.addEventListener("offline", function () {
+        if (state.data) updateSyncStatus("offline");
+      });
+
+      window.addEventListener("online", function () {
+        if (state.santriId && state.data) {
+          var per = state.data.periode ? state.data.periode.id : "";
+          loadPortal(state.santriId, { silent: true, bgSync: true, periodeId: per || undefined });
+        }
       });
       })();
     </script>
