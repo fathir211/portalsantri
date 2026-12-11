@@ -23,6 +23,19 @@
     }
   </script>
 
+  <script>
+    (function () {
+      var saved = "";
+      try { saved = localStorage.getItem("simSantriPortal.theme") || ""; } catch (e) {}
+      var isDark = saved === "dark";
+      if (isDark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#0c1411");
+      }
+    })();
+  </script>
+
     <style>
       :root {
         --paper: #eef2ec;
@@ -38,6 +51,54 @@
         --radius-cell: 5px;
         --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         --arabic: "Amiri", "Traditional Arabic", "Times New Roman", serif;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #0c1411;
+        --surface: #14201b;
+        --ink: #e7f0ea;
+        --muted: #94a89e;
+        --line: #24362e;
+        --primary: #1ea856;
+        --deep: #0f3225;
+        --gold: #d4a348;
+        --soft: color-mix(in srgb, var(--primary) 18%, var(--surface));
+      }
+      html[data-theme="dark"] .mushaf { border: 1px solid #1d4a39; }
+html[data-theme="dark"] .chip-ok,
+      html[data-theme="dark"] .avatar,
+      html[data-theme="dark"] .grade,
+      html[data-theme="dark"] .auto-splash-meta b,
+      html[data-theme="dark"] .juz-missing-range,
+      html[data-theme="dark"] .juz-page-cell.done,
+      html[data-theme="dark"] .rank-list li.is-self,
+      html[data-theme="dark"] .muhafizh-btn,
+      html[data-theme="dark"] .muh-name,
+      html[data-theme="dark"] .muh-stat b,
+      html[data-theme="dark"] .qr-id-code,
+      html[data-theme="dark"] .pwa-title,
+      html[data-theme="dark"] .swal2-styled.swal-btn-report { color: #86efac !important; }
+      html[data-theme="dark"] .swal2-html-container [style*="var(--deep)"],
+html[data-theme="dark"] .auto-splash-card [style*="var(--deep)"] { color: #86efac !important; }
+      html[data-theme="dark"] .profile-ranks .chip {
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+      }
+      html[data-theme="dark"] .period-box select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a89e' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+      }
+      html[data-theme="dark"] .swal2-popup {
+        background: var(--surface) !important;
+        border: 1px solid var(--line);
+      }
+      html[data-theme="dark"] .swal2-close { color: var(--muted) !important; }
+      html[data-theme="dark"] .report-field input,
+      html[data-theme="dark"] .report-field select,
+      html[data-theme="dark"] .report-field textarea {
+        background: var(--paper);
+        color: var(--ink);
       }
 
       *, *::before, *::after { box-sizing: border-box; }
@@ -221,9 +282,42 @@ button, input, select, textarea { font: inherit; color: inherit; }
       .topbar .brand-logo { width: 38px; height: 38px; border-radius: 10px; padding: 4px; border: 1px solid var(--line); }
       .topbar .brand-name { font-size: 14px; }
       .topbar .brand-inst { font-size: 12px; opacity: 1; color: var(--muted); }
-      .top-actions { display: flex; gap: 8px; }
+     .top-actions { position: relative; display: flex; align-items: center; gap: 8px; }
+      .top-actions-menu { display: flex; gap: 8px; }
+      .top-menu-btn,
+      .top-actions .mobile-only-ico { display: none; }
 
-      .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+      .theme-switch {
+        position: relative;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--line);
+        flex: none;
+        transition: background .2s ease;
+      }
+      .theme-switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+        transition: transform .2s ease;
+      }
+      html[data-theme="dark"] .theme-switch,
+      #themeBtn[aria-checked="true"] .theme-switch {
+        background: var(--primary);
+      }
+      html[data-theme="dark"] .theme-switch::after,
+      #themeBtn[aria-checked="true"] .theme-switch::after {
+        transform: translateX(14px);
+      }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
 
       .identity {
         display: grid;
@@ -766,9 +860,68 @@ button, input, select, textarea { font: inherit; color: inherit; }
         .topbar .brand-inst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .topbar .brand-name { font-size: 14px; line-height: 1.25; }
         .topbar .brand-inst { font-size: 12px; margin-top: 2px; }
-        .top-actions { gap: 7px; flex: none; }
-        .top-actions .btn-sm { padding: 8px 11px; font-size: 13px; min-height: 36px; }
-        .top-actions .label { display: none; }
+.top-actions { gap: 0; flex: none; }
+        .top-menu-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          padding: 0;
+          border-radius: 10px;
+        }
+        .top-actions-menu {
+          display: none;
+          position: absolute;
+          top: calc(100% + 8px);
+          right: 0;
+          min-width: 180px;
+          padding: 6px;
+          border-radius: 14px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          box-shadow: 0 12px 28px rgba(11, 61, 44, .14);
+          flex-direction: column;
+          gap: 2px;
+          z-index: 40;
+        }
+        .top-actions-menu .theme-switch { margin-left: auto; }
+        .top-actions.open .top-actions-menu { display: flex; }
+        .top-actions-menu .btn-sm {
+          width: 100%;
+          justify-content: flex-start;
+          gap: 10px;
+          padding: 10px 12px;
+          min-height: 40px;
+          border: 0;
+          border-radius: 9px;
+          background: transparent;
+          color: var(--ink);
+          font-size: 13.5px;
+          font-weight: 600;
+        }
+        .top-actions-menu .btn-sm:hover,
+        .top-actions-menu .btn-sm:active {
+          background: var(--paper);
+          filter: none;
+        }
+        .top-actions-menu .label { display: inline; }
+        .top-actions-menu .mobile-only-ico { display: inline-block; flex: none; }
+        .top-actions-menu #logoutBtn {
+          margin-top: 6px;
+          color: #b91c1c;
+          position: relative;
+        }
+            html[data-theme="dark"] .top-actions-menu #logoutBtn { color: #f87171; }
+        .top-actions-menu #logoutBtn::before {
+          content: "";
+          position: absolute;
+          top: -4px;
+          left: 8px;
+          right: 8px;
+          height: 1px;
+          background: var(--line);
+        }
 
        /* Identitas, avatar & chip ranking (Opsi 1 khusus mobile) */
         .identity { grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
@@ -867,9 +1020,47 @@ button, input, select, textarea { font: inherit; color: inherit; }
         .chips { gap: 6px; }
         .chip { padding: 4px 10px; font-size: 12px; }
 
-        /* Periode */
-        .period-box label { font-size: 12px; margin-bottom: 4px; }
-        .period-box select { width: 100%; padding: 9px 36px 9px 12px; font-size: 14px; }
+       /* Periode: 1 baris pil ringkas agar kartu utama naik */
+        .period-box {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 12px;
+          padding: 2px 4px 2px 12px;
+          border-radius: 999px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          box-shadow: 0 1px 2px rgba(11, 61, 44, .04);
+        }
+        .period-box:focus-within {
+          outline: 3px solid color-mix(in srgb, var(--primary) 55%, white);
+          outline-offset: 2px;
+        }
+        .period-box label {
+          margin: 0;
+          padding-right: 8px;
+          border-right: 1px solid var(--line);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .04em;
+          text-transform: uppercase;
+          color: var(--muted);
+          white-space: nowrap;
+          flex: none;
+        }
+        .period-box select {
+          flex: 1;
+          min-width: 0;
+          width: 100%;
+          border: 0;
+          border-radius: 999px;
+          padding: 7px 30px 7px 4px;
+          font-size: 13px;
+          background-color: transparent;
+          background-position: right 10px center;
+          text-overflow: ellipsis;
+        }
+        .period-box select:focus-visible { outline: none; }
 
         /* Kartu mushaf & 3 statistik sejajar rata */
         .panel { padding: 18px 15px; }
@@ -1193,7 +1384,58 @@ button, input, select, textarea { font: inherit; color: inherit; }
     .rank-loading { display: inline-flex; align-items: center; gap: 8px; }
   .rank-skeleton { display: inline-block; width: 34px; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--surface), var(--line)); background-size: 200% 100%; animation: rank-shimmer 1.4s ease-in-out infinite; }
   @keyframes rank-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .rank-skeleton { animation: none; } }
+  /* Skeleton dashboard */
+  .sk {
+    display: block;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--line), var(--surface), var(--line));
+    background-size: 200% 100%;
+    animation: rank-shimmer 1.4s ease-in-out infinite;
+  }
+  .sk-dark {
+    background: linear-gradient(90deg, rgba(255,255,255,.09), rgba(255,255,255,.2), rgba(255,255,255,.09));
+    background-size: 200% 100%;
+  }
+  .sk-pill { border-radius: 999px; }
+  .sk-circle { border-radius: 50%; flex: none; }
+  .sk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sk-juz-cell { aspect-ratio: 1 / 1; border-radius: var(--radius-cell); }
+  .sk-hist-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 48px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+.sk-avatar { width: 76px; height: 76px; flex: none; }
+  .sk-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .sk-period-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+    min-height: 44px;
+  }
+  .sk-ranks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sk-id-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  @media (max-width: 760px) {
+    .sk-avatar {
+      width: 56px;
+      height: 56px;
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      align-self: start;
+    }
+    .sk-name-bar { grid-column: 2; grid-row: 2; align-self: end; }
+    .sk-sub-bar { grid-column: 2; grid-row: 3; align-self: start; margin-top: 6px; }
+    .sk-ranks { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; gap: 6px; }
+    .sk-id-row { grid-column: 1 / -1; grid-row: 5; margin-top: 8px; }
+    .sk-period-box { width: 100%; min-width: 0; padding: 10px 14px; }
+  }
+
+  .sk-hist-item:first-child { border-top: 0; padding-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   .pwa-backdrop {
         position: fixed;
         inset: 0;
@@ -1321,18 +1563,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
               <div class="brand-inst js-inst"></div>
             </div>
           </div>
-          <div class="top-actions">
-            <button class="btn btn-ghost btn-sm" type="button" id="refreshBtn" title="Muat ulang data">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-              <span class="label">Muat ulang</span>
+<div class="top-actions" id="topActions">
+            <button class="btn btn-ghost btn-sm top-menu-btn" type="button" id="topMenuBtn" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
             </button>
-            <button class="btn btn-ghost btn-sm" type="button" id="printBtn" title="Cetak halaman">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/></svg>
-              <span class="label">Cetak</span>
-            </button>
-            <button class="btn btn-sm" type="button" id="logoutBtn">Keluar</button>
+            <div class="top-actions-menu" id="topActionsMenu" role="menu">
+              <button class="btn btn-ghost btn-sm" type="button" id="refreshBtn" title="Muat ulang data" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                <span class="label">Muat ulang</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" type="button" id="printBtn" title="Cetak halaman" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/></svg>
+                <span class="label">Cetak</span>
+              </button>
+<button class="btn btn-ghost btn-sm" type="button" id="themeBtn" title="Mode gelap" role="menuitemcheckbox" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span class="label" id="themeLabel">Mode gelap</span>
+                <span class="theme-switch" aria-hidden="true"></span>
+              </button>
+              <button class="btn btn-ghost btn-sm" type="button" id="langBtn" title="Ganti bahasa (ID / EN)" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span class="label" id="langLabel">Bahasa: ID</span>
+              </button>
+              <button class="btn btn-sm" type="button" id="logoutBtn" role="menuitem">
+                <svg class="mobile-only-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Keluar</span>
+              </button>
+            </div>
           </div>
-        </div>
+          </div>
       </header>
 
       <main class="wrap" id="dashboard"></main>
@@ -1461,7 +1720,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
         if (isHex(b.sidebarColor)) {
           root.setProperty("--deep", b.sidebarColor);
           var meta = $('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", b.sidebarColor);
+          if (meta && document.documentElement.getAttribute("data-theme") !== "dark") {
+            meta.setAttribute("content", b.sidebarColor);
+          }
         }
         $$(".js-app-name").forEach(function (el) { el.textContent = b.appName || "SIM Al-Qur'an IBS"; });
         $$(".js-inst").forEach(function (el) { el.textContent = b.institutionName || ""; });
@@ -1960,24 +2221,127 @@ var autoProgTimer = null;
         document.documentElement.classList.remove("auto-login");
       }
 
+      function setRefreshBusy(busy) {
+        var btn = $("#refreshBtn");
+        if (btn) btn.disabled = !!busy;
+      }
+
+   function renderDashboardSkeleton(keepIdentity) {
+        var dash = $("#dashboard");
+        if (!dash) return;
+
+        var juzSk = "";
+        for (var i = 0; i < 30; i++) {
+          juzSk += '<div class="sk sk-dark sk-juz-cell"></div>';
+        }
+
+        var identityHtml = "";
+        if (keepIdentity) {
+          var existingId = dash.querySelector(".identity");
+          if (existingId) identityHtml = existingId.outerHTML;
+        }
+
+        if (!identityHtml) {
+          identityHtml =
+            '<section class="identity" aria-hidden="true">' +
+              '<div>' +
+                '<div class="greet"><span class="sk" style="width:124px;height:14px"></span></div>' +
+                '<div class="profile-row">' +
+                  '<div class="sk sk-circle sk-avatar"></div>' +
+                  '<div class="profile-info">' +
+                    '<span class="sk sk-name-bar" style="width:88%;max-width:300px;height:22px"></span>' +
+                    '<span class="sk sk-sub-bar" style="width:58%;max-width:190px;height:14px"></span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="sk-ranks">' +
+                  '<span class="sk sk-pill" style="width:122px;height:30px"></span>' +
+                  '<span class="sk sk-pill" style="width:114px;height:30px"></span>' +
+                '</div>' +
+                '<div class="sk-id-row">' +
+                  '<span class="sk sk-pill" style="width:156px;height:28px"></span>' +
+                '</div>' +
+                '<div class="activity-note">' +
+                  '<span class="sk sk-circle" style="width:8px;height:8px"></span>' +
+                  '<span class="sk" style="width:220px;max-width:74vw;height:13px"></span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="period-box sk-period-box">' +
+                '<span class="sk" style="width:52px;height:12px;flex:none"></span>' +
+                '<span class="sk" style="flex:1;height:16px"></span>' +
+              '</div>' +
+            '</section>';
+        }
+
+        var trackSk =
+          '<div class="track">' +
+            '<span class="sk" style="width:92px;height:14px;margin-bottom:12px"></span>' +
+            '<span class="sk" style="width:120px;height:32px;margin-bottom:16px"></span>' +
+            '<span class="sk" style="width:100%;height:13px;margin-bottom:8px"></span>' +
+            '<span class="sk" style="width:82%;height:13px;margin-bottom:14px"></span>' +
+            '<span class="sk sk-pill" style="width:100%;height:8px"></span>' +
+          '</div>';
+
+        dash.innerHTML =
+          identityHtml +
+          '<section class="panel mushaf" aria-hidden="true">' +
+            '<div class="mushaf-top">' +
+              '<div>' +
+                '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">' +
+                  '<span class="sk sk-dark" style="width:108px;height:48px;border-radius:10px"></span>' +
+                  '<span class="sk sk-dark" style="width:56px;height:18px;border-radius:6px"></span>' +
+                '</div>' +
+                '<span class="sk sk-dark" style="width:94%;max-width:340px;height:13px;margin-bottom:7px"></span>' +
+                '<span class="sk sk-dark" style="width:68%;max-width:240px;height:13px"></span>' +
+              '</div>' +
+              '<div class="figs">' +
+                '<div class="fig"><span class="sk sk-dark" style="width:42px;height:24px;margin-bottom:6px"></span><span class="sk sk-dark" style="width:74px;height:12px"></span></div>' +
+                '<div class="fig"><span class="sk sk-dark" style="width:42px;height:24px;margin-bottom:6px"></span><span class="sk sk-dark" style="width:74px;height:12px"></span></div>' +
+                '<div class="fig"><span class="sk sk-dark" style="width:58px;height:24px;margin-bottom:6px"></span><span class="sk sk-dark" style="width:74px;height:12px"></span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="juz-grid">' + juzSk + '</div>' +
+            '<div class="legend">' +
+              '<span class="sk-legend-item"><span class="sk sk-dark" style="width:14px;height:14px;border-radius:4px"></span><span class="sk sk-dark" style="width:110px;height:12px"></span></span>' +
+              '<span class="sk-legend-item"><span class="sk sk-dark" style="width:14px;height:14px;border-radius:4px"></span><span class="sk sk-dark" style="width:116px;height:12px"></span></span>' +
+              '<span class="sk-legend-item"><span class="sk sk-dark" style="width:14px;height:14px;border-radius:4px"></span><span class="sk sk-dark" style="width:78px;height:12px"></span></span>' +
+              '<span class="sk-legend-item"><span class="sk sk-dark" style="width:14px;height:14px;border-radius:4px"></span><span class="sk sk-dark" style="width:104px;height:12px"></span></span>' +
+            '</div>' +
+          '</section>' +
+          '<section class="panel" style="margin-top:20px" aria-hidden="true">' +
+            '<span class="sk" style="width:160px;height:18px;margin-bottom:8px"></span>' +
+            '<span class="sk" style="width:230px;max-width:78%;height:13px;margin-bottom:18px"></span>' +
+            '<div class="tracks">' + trackSk + trackSk + trackSk + '</div>' +
+          '</section>';
+      }
+
       /* ---------- Masuk & muat data ---------- */
-    function loadPortal(id, opts) {
+   function loadPortal(id, opts) {
         opts = opts || {};
         var body = { action: "santri_portal_login", santriId: id, deferRanking: true };
         if (opts.periodeId) body.periodeId = opts.periodeId;
         if (opts.refresh) body.refresh = true;
 
-        if (!opts.fromUrl) {
+        var hasDash = !!(state.data && $("#dashboard .identity"));
+        var useSkeleton = !opts.fromUrl && (opts.silent || ((opts.periodeId || opts.refresh) && hasDash));
+        var keepIdentity = useSkeleton && !opts.silent && hasDash;
+
+        if (useSkeleton) {
+          setRefreshBusy(true);
+          renderDashboardSkeleton(keepIdentity);
+          if (!keepIdentity) showApp();
+        } else if (!opts.fromUrl) {
           showLoading(
-            opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : (opts.silent ? "Membuka portal" : "Memeriksa ID santri")),
+            opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : "Memeriksa ID santri"),
             opts.periodeId && !opts.refresh ? "Menghitung ulang setoran pada periode ini." : "Mohon tunggu, data setoran sedang disiapkan."
           );
         }
 
         return callApi(body).then(function (res) {
+          setRefreshBusy(false);
           if (!res || !res.success) {
             finishAutoLogin();
             if (opts.silent || opts.fromUrl) { clearSession(); showLogin(); }
+            else if (keepIdentity && state.data) { renderDashboard(); }
             resetPeriodSelect();
             var code = (res && res.code) || "ERROR";
             return Swal.fire({
@@ -2016,9 +2380,11 @@ var autoProgTimer = null;
           }
           return true;
         }).catch(function (err) {
+          setRefreshBusy(false);
           finishAutoLogin();
           if (opts.silent && err.code !== "NETWORK" && err.code !== "TIMEOUT") { clearSession(); }
           if (opts.silent || opts.fromUrl) showLogin();
+          else if (keepIdentity && state.data) { renderDashboard(); }
           resetPeriodSelect();
           return Swal.fire({
             icon: "error",
@@ -2964,6 +3330,7 @@ $("#periodSelect").value = periode.id || "ALL";
         renderHistory();
         bindDashboard();
       bindFoto();
+      applyDashboardI18n();
       }
 
       function segBtn(value, label) {
@@ -3008,7 +3375,7 @@ $("#periodSelect").value = periode.id || "ALL";
         if (list.length > state.shown) {
           more.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="moreBtn">Tampilkan ' +
             Math.min(CONFIG.PAGE_SIZE, list.length - state.shown) + " lagi (" + (list.length - state.shown) + " tersisa)</button>";
-          $("#moreBtn").onclick = function () { state.shown += CONFIG.PAGE_SIZE; renderHistory(); };
+         $("#moreBtn").onclick = function () { state.shown += CONFIG.PAGE_SIZE; renderHistory(); };
         } else {
           more.innerHTML = "";
         }
@@ -3020,6 +3387,7 @@ $("#periodSelect").value = periode.id || "ALL";
             if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); }
           });
         });
+        applyHistoryI18n();
       }
 
       function showEntry(e) {
@@ -4069,6 +4437,502 @@ $("#copyIdBtn").addEventListener("click", function () {
         var per = state.data && state.data.periode ? state.data.periode.id : "";
         loadPortal(state.santriId, { refresh: true, periodeId: per || undefined });
       });
+
+     var LANG_KEY = "simSantriPortal.lang";
+      var currentLang = "id";
+      (function () {
+        var saved = "";
+        try { saved = localStorage.getItem(LANG_KEY) || ""; } catch (e) {}
+        if (saved === "id" || saved === "en") {
+          currentLang = saved;
+          return;
+        }
+        var sysLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+        if (sysLang.indexOf("en") === 0) currentLang = "en";
+      })();
+
+      function applyStaticI18n() {
+        var en = currentLang === "en";
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.setAttribute("lang", en ? "en" : "id");
+
+        var setText = function (sel, text) {
+          var el = $(sel);
+          if (el) el.textContent = text;
+        };
+
+        setText("#refreshBtn .label", en ? "Refresh" : "Muat ulang");
+        setText("#printBtn .label", en ? "Print" : "Cetak");
+       setText("#themeLabel", en ? "Dark mode" : "Mode gelap");
+        setText("#langLabel", en ? "Language: EN" : "Bahasa: ID");
+        setText("#logoutBtn span", en ? "Sign out" : "Keluar");
+
+        var lBtn = $("#langBtn");
+        if (lBtn) lBtn.setAttribute("title", en ? "Switch to Indonesian" : "Ganti ke Bahasa Inggris");
+
+        /* Halaman login & modal PWA */
+        setText(".login-side h1", en ? "Student Memorization Portal" : "Portal Hafalan Santri");
+        setText(".login-side p:not(.salam)", en
+          ? "Track Qur'an and Hadith memorization, review submission history, and read muhafizh notes anytime."
+          : "Pantau hafalan Al-Qur'an dan hadits, lihat riwayat setoran, dan baca catatan dari muhafizh kapan saja.");
+        setText(".login-form h2", en ? "Sign In" : "Masuk");
+        setText(".login-form .lead", en ? "Use your registered student ID." : "Gunakan ID santri yang terdaftar di sistem.");
+        setText('label[for="santriIdInput"]', en ? "Student ID" : "ID santri");
+        setText('.login-form button[type="submit"]', en ? "Sign In" : "Masuk");
+        var rem = $("#rememberInput");
+        if (rem && rem.nextSibling) rem.nextSibling.nodeValue = en ? " Remember ID on this device" : " Ingat ID di perangkat ini";
+        setText("#pwaTitle", en ? "Install Portal Santri" : "Instal Portal Santri");
+        setText(".pwa-sub", en ? "Faster access from your phone home screen" : "Akses lebih cepat dari layar utama HP");
+        setText("#pwaDesc", en ? "Install as an app to open in one tap without typing the web address." : "Instal sebagai aplikasi agar bisa dibuka satu ketukan tanpa mengetik alamat web.");
+        setText("#pwaLaterBtn", en ? "Later" : "Nanti saja");
+      }
+
+      function applyHistoryI18n() {
+        if (currentLang !== "en") return;
+        var empty = $("#historyList .empty");
+        if (empty) {
+          empty.textContent = state.query
+            ? "No submissions match your search."
+            : "No submissions recorded in this period. Try selecting another period.";
+        }
+        var more = $("#moreBtn");
+        if (more) {
+          more.textContent = more.textContent
+            .replace(/^Tampilkan (\d+) lagi \((\d+) tersisa\)$/, "Show $1 more ($2 left)");
+        }
+      }
+
+      function applyDashboardI18n() {
+        if (currentLang !== "en") return;
+        var dash = $("#dashboard");
+        if (!dash) return;
+
+        var setText = function (sel, text) {
+          var el = $(sel, dash);
+          if (el) el.textContent = text;
+        };
+
+        /* Identitas & periode */
+        setText(".period-box label", "Period");
+        $$("#periodSelect option", dash).forEach(function (opt) {
+          if (opt.value === "ALL") opt.textContent = "All periods";
+          else opt.textContent = opt.textContent.replace(" (aktif)", " (active)");
+        });
+        $$(".meta-prefix", dash).forEach(function (el) {
+          if (el.textContent === "Kelas") el.textContent = "Class";
+          else if (el.textContent === "Santri") el.textContent = "Student";
+        });
+        var okChip = $(".meta-group .chip-ok", dash);
+        if (okChip && okChip.lastChild && okChip.lastChild.nodeType === 3) {
+          okChip.lastChild.nodeValue = okChip.lastChild.nodeValue.replace("Aktif", "Active");
+        }
+        var act = $(".activity-note span:last-child", dash);
+        if (act) {
+          act.textContent = act.textContent
+            .replace("Belum ada setoran tercatat pada periode ini", "No submissions recorded in this period")
+            .replace("Terakhir setor hari ini", "Last submission today")
+            .replace("Terakhir setor kemarin", "Last submission yesterday")
+            .replace(/Terakhir setor (\d+) hari lalu/, "Last submission $1 days ago")
+            .replace(/(\d+) setoran bulan ini/, "$1 submissions this month");
+        }
+
+        /* Kartu mushaf 30 juz */
+        var juzSmall = $(".juz-big small", dash);
+        if (juzSmall) juzSmall.textContent = "pages";
+        var cap = $(".juz-caption", dash);
+        if (cap) {
+          cap.textContent = cap.textContent
+            .replace("Total murojaah yang telah dilakukan pada seluruh periode.", "Total murojaah completed across all periods.")
+            .replace("Total murojaah yang telah dilakukan pada periode ", "Total murojaah completed in ")
+            .replace("Ketuk juz untuk melihat progres murojaah.", "Tap a juz to view murojaah progress.");
+        }
+        var figLabels = ["juz submitted", "total submissions", "average score"];
+        $$(".figs .fig span", dash).forEach(function (el, i) { if (figLabels[i]) el.textContent = figLabels[i]; });
+        var legTexts = ["Murojaah completed", "Murojaah in progress", "Ziyadah only", "No submissions yet"];
+        $$(".mushaf .legend span", dash).forEach(function (sp, i) {
+          if (legTexts[i] && sp.lastChild) sp.lastChild.nodeValue = legTexts[i];
+        });
+
+        /* Rincian setoran & sebaran grade */
+        setText("#trackTitle", "Submission Breakdown");
+        var trackSub = $("#trackTitle", dash);
+        if (trackSub && trackSub.nextElementSibling) trackSub.nextElementSibling.textContent = "Calculated from submissions recorded by muhafizh.";
+        $$(".track", dash).forEach(function (tr) {
+          var sm = $(".num small", tr);
+          if (sm) sm.textContent = sm.textContent === "halaman" ? "pages" : "hadiths";
+          $$("dt", tr).forEach(function (dt) {
+            if (dt.textContent === "Setoran") dt.textContent = "Submissions";
+            else if (dt.textContent === "Rata-rata grade") dt.textContent = "Average grade";
+            else if (dt.textContent === "Terakhir") dt.textContent = "Latest";
+          });
+          $$("dd", tr).forEach(function (dd) {
+            dd.textContent = dd.textContent.replace(" kali", " times").replace("Belum ada", "None yet");
+          });
+          var bn = $(".bar-note", tr);
+          if (bn) bn.textContent = bn.textContent.replace(/^Capaian/, "Progress");
+        });
+        setText(".grade-dist-head b", "Grade distribution");
+        var gdSpan = $(".grade-dist-head span", dash);
+        if (gdSpan) gdSpan.textContent = gdSpan.textContent.replace(" setoran", " submissions");
+
+        /* Grafik bulanan & target */
+        setText("#chartTitle", "Six-Month Activity");
+        var chSub = $("#chartTitle", dash);
+        if (chSub && chSub.nextElementSibling) chSub.nextElementSibling.textContent = "Number of submissions per month.";
+        setText("#targetTitle", "Targets & Notes");
+        $$(".kv dt", dash).forEach(function (dt) {
+          if (dt.textContent === "Target Al-Qur'an") dt.textContent = "Qur'an Target";
+          else if (dt.textContent === "Target hadits") dt.textContent = "Hadith Target";
+          else if (dt.textContent === "Muhafizh kelas") dt.textContent = "Class Muhafizh";
+        });
+        setText("#muhafizhSummaryBtn", "View summary by muhafizh");
+        setText(".note-empty", "No notes from muhafizh yet.");
+
+        /* Hadits */
+        setText("#haditsTitle", "Submitted Hadiths");
+        var hTitle = $("#haditsTitle", dash);
+        if (hTitle && hTitle.nextElementSibling) {
+          hTitle.nextElementSibling.textContent = hTitle.nextElementSibling.textContent
+            .replace(/^(\d+) dari (\d+) hadits\. Ketuk nomor hadits untuk melihat rincian\.$/, "$1 of $2 hadiths. Tap a number for details.");
+        }
+        var hLeg = ["Submitted", "Not yet submitted"];
+        $$(".hadits-legend span", dash).forEach(function (sp, i) {
+          if (hLeg[i] && sp.lastChild) sp.lastChild.nodeValue = hLeg[i];
+        });
+
+        /* Riwayat & footer */
+        setText("#historyTitle", "Submission History");
+        setText("#reportDataBtn", "Report missing data");
+        $$(".seg button", dash).forEach(function (b) {
+          var f = b.getAttribute("data-filter");
+          if (f === "all") b.textContent = "All";
+          else if (f === "hadits") b.textContent = "Hadith";
+        });
+        var searchEl = $("#historySearch", dash);
+        if (searchEl) searchEl.setAttribute("placeholder", "Search surah, juz, or muhafizh");
+        var foot = $(".foot", dash);
+        if (foot && foot.firstChild && foot.firstChild.nodeType === 3) {
+          foot.firstChild.nodeValue = foot.firstChild.nodeValue.replace(/^Data diperbarui/, "Last updated");
+        }
+        applyHistoryI18n();
+      }
+
+      (function initLang() {
+        var btn = $("#langBtn");
+        applyStaticI18n();
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          currentLang = currentLang === "en" ? "id" : "en";
+          try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+          applyStaticI18n();
+          if (state.data) renderDashboard();
+          Toast.fire({
+            icon: "success",
+            title: currentLang === "en" ? "Language switched to English" : "Bahasa diubah ke Indonesia"
+          });
+        });
+      })();
+
+      (function initModalI18n() {
+        var MONTH_EN = {
+          Januari: "January", Februari: "February", Maret: "March",
+          Mei: "May", Juni: "June", Juli: "July",
+          Agustus: "August", Oktober: "October", Desember: "December"
+        };
+
+        var EXACT = {
+          "Tutup": "Close",
+          "Laporkan": "Report",
+          "Batal": "Cancel",
+          "Mengerti": "Got it",
+          "Perbaiki": "Fix",
+          "Keluar": "Sign out",
+          "Kirim laporan": "Submit report",
+          "Tambah / ganti foto": "Add / change photo",
+          "Hapus foto": "Delete photo",
+          "Ya, hapus": "Yes, delete",
+          "Simpan foto": "Save photo",
+          "Ringkasan per Muhafizh": "Summary by Muhafizh",
+          "Lapor Data Kurang / Keliru": "Report Missing / Incorrect Data",
+          "QR Login Santri": "Student QR Login",
+          "Pindai QR Santri": "Scan Student QR",
+          "Keluar dari portal?": "Sign out of portal?",
+          "ID santri akan dihapus dari perangkat ini.": "Your student ID will be removed from this device.",
+          "Foto profil": "Profile photo",
+          "Pilih tindakan untuk foto profil santri.": "Choose an action for the student profile photo.",
+          "Hapus foto profil?": "Delete profile photo?",
+          "Foto akan diganti dengan inisial nama santri.": "The photo will be replaced with the student's initials.",
+          "Atur foto profil": "Adjust profile photo",
+          "Memeriksa ID santri": "Checking student ID",
+          "Memperbarui data": "Refreshing data",
+          "Memuat periode": "Loading period",
+          "Menyiapkan foto": "Preparing photo",
+          "Mohon tunggu, data setoran sedang disiapkan.": "Please wait, loading your memorization data.",
+          "Menghitung ulang setoran pada periode ini.": "Recalculating submissions for this period.",
+          "Mohon tulis keterangan minimal 5 karakter.": "Please enter at least 5 characters.",
+          "Data diperbarui": "Data refreshed",
+          "ID santri disalin": "Student ID copied",
+          "Tautan login disalin": "Login link copied",
+          "Laporan terkirim ke Telegram admin": "Report sent to admin Telegram",
+          "Kamu sudah keluar": "You have signed out",
+          "Foto profil disimpan": "Profile photo saved",
+          "Foto profil berhasil dihapus": "Profile photo deleted",
+          "Portal Santri berhasil diinstal": "Portal Santri installed",
+          "Gagal membuat kartu PNG": "Failed to create PNG card"
+        };
+
+        function trText(s) {
+          if (typeof s !== "string" || !s) return s;
+          if (EXACT[s]) return EXACT[s];
+          var out = s
+            .replace(/^Hadits ke-(\d+)/, "Hadith #$1")
+            .replace(/^(Januari|Februari|Maret|Mei|Juni|Juli|Agustus|Oktober|Desember)\b/, function (m) {
+              return MONTH_EN[m] || m;
+            });
+          return out;
+        }
+
+        function trHtml(html) {
+          if (typeof html !== "string" || !html) return html;
+          return html
+            /* Detail setoran & bulanan */
+            .replace(/<th>Jenis<\/th>/g, "<th>Type</th>")
+            .replace(/<th>Tanggal<\/th>/g, "<th>Date</th>")
+            .replace(/<th>Hadits ke<\/th>/g, "<th>Hadith #</th>")
+            .replace(/<th>Jumlah<\/th>/g, "<th>Amount</th>")
+            .replace(/<th>Halaman \/ ayat<\/th>/g, "<th>Pages / verses</th>")
+            .replace(/<th>Nilai<\/th>/g, "<th>Score</th>")
+            .replace(/<th>Total setoran<\/th>/g, "<th>Total submissions</th>")
+            .replace(/<th>Rata-rata nilai<\/th>/g, "<th>Average score</th>")
+            .replace(/ halaman<\/td>/g, " pages</td>")
+            .replace(/ hadits<\/td>/g, " hadiths</td>")
+            .replace(/ kali<\/td>/g, " times</td>")
+            .replace(/ hal\)<\/td>/g, " pages)</td>")
+            .replace(/ hadits\)<\/td>/g, " hadiths)</td>")
+            /* Detail Juz */
+            .replace(/>halaman<\/span>/g, ">pages</span>")
+            .replace(/>Selesai</g, ">Completed<")
+            .replace(/>Sedang berjalan</g, ">In progress<")
+            .replace(/>Belum dimulai</g, ">Not started<")
+            .replace(/Sisa ([\d.,]+) halaman/g, "$1 pages remaining")
+            .replace(/Sebagian rincian halaman belum terbaca\./g, "Some page details could not be parsed.")
+            .replace(/Halaman yang belum disetorkan/g, "Unsubmitted pages")
+            .replace(/Sisa 0,5 hal:/g, "0.5 page left:")
+            .replace(/Hal\. /g, "Pages ")
+            .replace(/>Sudah<\/span>/g, ">Done</span>")
+            .replace(/>Belum disetor<\/span>/g, ">Remaining</span>")
+            .replace(/(\d+) setoran ziyadah dan (\d+) murojaah\./g, "$1 ziyadah and $2 murojaah submissions.")
+            .replace(/Belum ada setoran pada periode ini\./g, "No submissions in this period.")
+            /* Detail Hadits */
+            .replace(/Sudah disetorkan \((\d+)x\)/g, "Submitted ($1x)")
+            .replace(/>Belum disetorkan</g, ">Not yet submitted<")
+            .replace(/Belum ada setoran hadits ini pada periode ini\./g, "No submissions for this hadith in this period.")
+            .replace(/ · Nilai /g, " · Score ")
+            .replace(/Tampilkan semua riwayat \((\d+) lainnya\)/g, "Show all history ($1 more)")
+            /* Peringkat */
+            .replace(/Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu\./g, "Showing up to 3 ranks above and 3 below your position.")
+            .replace(/>Tampilkan semua santri</g, ">Show all students<")
+            .replace(/ \(Kamu\)/g, " (You)")
+            .replace(/<small>Kelas /g, "<small>Class ")
+            /* Ringkasan Muhafizh */
+            .replace(/Periode: <b>/g, "Period: <b>")
+            .replace(/>Semua periode</g, ">All periods<")
+            .replace(/Belum ada setoran tercatat pada periode ini\./g, "No submissions recorded in this period.")
+            .replace(/Belum ada setoran tercatat pada bulan ini\./g, "No submissions recorded this month.")
+            .replace(/x setor<\/b>/g, "x submissions</b>")
+            .replace(/Rata-rata /g, "Average ")
+            .replace(/Nilai —/g, "Score —")
+            .replace(/ · Terakhir /g, " · Latest ")
+            .replace(/>Belum tercatat</g, ">Unrecorded<")
+            /* QR Login & Scanner */
+            .replace(/>Membuat QR\.\.\.</g, ">Generating QR...<")
+            .replace(/Pindai QR ini di HP lain untuk langsung masuk tanpa mengetik ID\./g, "Scan this QR on another phone to sign in directly without typing the ID.")
+            .replace(/>Salin ID</g, ">Copy ID<")
+            .replace(/>Salin tautan</g, ">Copy link<")
+            .replace(/>Unduh Kartu</g, ">Download Card<")
+            .replace(/>Menyiapkan kamera\.\.\.</g, ">Preparing camera...<")
+            .replace(/>Pilih foto QR dari galeri</g, ">Choose QR photo from gallery<")
+            .replace(/Geser foto, lalu atur zoom\./g, "Drag the photo, then adjust zoom.")
+            /* Form Lapor (nilai option tetap ID agar backend Telegram tidak berubah) */
+            .replace(/>Kategori</g, ">Category<")
+            .replace(/>Setoran Murojaah belum masuk</g, ">Murojaah submission missing<")
+            .replace(/>Setoran Ziyadah belum masuk</g, ">Ziyadah submission missing<")
+            .replace(/>Setoran Hadits belum masuk</g, ">Hadith submission missing<")
+            .replace(/>Halaman \/ nilai keliru</g, ">Incorrect page / score<")
+            .replace(/>Biodata \/ kelas keliru</g, ">Incorrect profile / class<")
+            .replace(/>Lainnya</g, ">Other<")
+            .replace(/>Bagian \/ tanggal terkait \(opsional\)</g, ">Related section / date (optional)<")
+            .replace(/placeholder="Contoh: Juz 3 hal\. 56, tgl 08\/12"/g, 'placeholder="e.g. Juz 3 p. 56, Dec 8"')
+            .replace(/>Keterangan</g, ">Details<")
+            .replace(/placeholder="Jelaskan data yang kurang atau keliru\.\.\."/g, 'placeholder="Describe the missing or incorrect data..."')
+            .replace(/>Pelapor</g, ">Reported by<")
+            .replace(/>Santri</g, ">Student<")
+            .replace(/>No\. WA \(opsional\)</g, ">WhatsApp No. (optional)<");
+        }
+
+        function watchDynamicModal(popup) {
+          if (!popup || typeof MutationObserver === "undefined") return;
+          var busy = false;
+          var sync = function () {
+            if (busy || currentLang !== "en") return;
+            busy = true;
+            try {
+              var note = popup.querySelector("#rankCountNote");
+              if (note) {
+                note.textContent = note.textContent
+                  .replace("Menampilkan hingga 3 peringkat di atas dan 3 di bawah posisimu.", "Showing up to 3 ranks above and 3 below your position.")
+                  .replace(/^Menampilkan semua (\d+) santri · posisimu di #(.+)$/, "Showing all $1 students · your rank #$2")
+                  .replace("Gagal memuat semua santri.", "Failed to load all students.");
+              }
+              var rBtn = popup.querySelector("#rankMoreBtn");
+              if (rBtn) {
+                rBtn.textContent = rBtn.textContent
+                  .replace("Tampilkan semua santri", "Show all students")
+                  .replace("Memuat semua santri...", "Loading all students...")
+                  .replace("Tampilkan ringkas", "Show compact view");
+              }
+              var rList = popup.querySelector("#rankListBox");
+              if (rList) {
+                $$("li", rList).forEach(function (li) {
+                  var nm = $(".rank-name", li);
+                  if (nm && nm.firstChild && nm.firstChild.nodeType === 3) {
+                    nm.firstChild.nodeValue = nm.firstChild.nodeValue.replace(" (Kamu)", " (You)");
+                  }
+                  var sm = $("small", li);
+                  if (sm && sm.textContent.indexOf("Kelas ") === 0) {
+                    sm.textContent = "Class " + sm.textContent.slice(6);
+                  }
+                });
+              }
+              ["#juzMoreBtn", "#haditsMoreBtn"].forEach(function (sel) {
+                var b = popup.querySelector(sel);
+                if (!b) return;
+                b.textContent = b.textContent
+                  .replace("Tampilkan lebih sedikit", "Show less")
+                  .replace(/^Tampilkan semua riwayat \((\d+) lainnya\)$/, "Show all history ($1 more)");
+              });
+              var qrSt = popup.querySelector("#qrScanStatus");
+              if (qrSt) {
+                qrSt.textContent = qrSt.textContent
+                  .replace("Arahkan kamera ke QR Code Santri.", "Point the camera at the Student QR Code.")
+                  .replace("Membaca QR dari foto...", "Reading QR from photo...")
+                  .replace("Kamera tidak dapat diakses. Gunakan tombol pilih foto QR di bawah.", "Camera unavailable. Use the gallery button below.")
+                  .replace("QR tidak terbaca dari foto ini. Coba foto yang lebih jelas.", "Could not read QR from this photo. Try a clearer image.");
+              }
+            } finally {
+              busy = false;
+            }
+          };
+          var obs = new MutationObserver(sync);
+          obs.observe(popup, { childList: true, subtree: true, characterData: true });
+          popup._i18nObs = obs;
+        }
+
+        function wrapFire(orig, ctx) {
+          return function (opts) {
+            if (currentLang === "en" && opts && typeof opts === "object") {
+              var copy = Object.assign({}, opts);
+              if (copy.title) copy.title = trText(copy.title);
+              if (copy.text) copy.text = trText(copy.text);
+              if (copy.confirmButtonText) copy.confirmButtonText = trText(copy.confirmButtonText);
+              if (copy.cancelButtonText) copy.cancelButtonText = trText(copy.cancelButtonText);
+              if (copy.denyButtonText) copy.denyButtonText = trText(copy.denyButtonText);
+              if (copy.html) copy.html = trHtml(copy.html);
+
+              var origDidOpen = copy.didOpen;
+              copy.didOpen = function (popup) {
+                watchDynamicModal(popup);
+                if (origDidOpen) origDidOpen.apply(this, arguments);
+              };
+              var origWillClose = copy.willClose;
+              copy.willClose = function (popup) {
+                if (popup && popup._i18nObs) { popup._i18nObs.disconnect(); popup._i18nObs = null; }
+                if (origWillClose) origWillClose.apply(this, arguments);
+              };
+              return orig.call(ctx, copy);
+            }
+            return orig.apply(ctx, arguments);
+          };
+        }
+
+        Swal.fire = wrapFire(Swal.fire, Swal);
+        Toast.fire = wrapFire(Toast.fire, Toast);
+
+        var origValMsg = Swal.showValidationMessage;
+        Swal.showValidationMessage = function (msg) {
+          return origValMsg.call(Swal, currentLang === "en" ? trText(msg) : msg);
+        };
+      })();
+
+       (function initTheme() {
+        var THEME_KEY = "simSantriPortal.theme";
+        var btn = $("#themeBtn");
+        var label = $("#themeLabel");
+        var meta = document.querySelector('meta[name="theme-color"]');
+
+        function isDarkNow() {
+          return document.documentElement.getAttribute("data-theme") === "dark";
+        }
+
+       function applyTheme(dark, persist) {
+       if (dark) {
+         document.documentElement.setAttribute("data-theme", "dark");
+       } else {
+         document.documentElement.removeAttribute("data-theme");
+       }
+       if (meta) meta.setAttribute("content", dark ? "#0c1411" : "#0b3d2c");
+       if (persist) {
+         try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+       }
+       if (btn) {
+         btn.setAttribute("aria-checked", dark ? "true" : "false");
+       }
+       if (label) label.textContent = currentLang === "en" ? "Dark mode" : "Mode gelap";
+     }
+
+     applyTheme(isDarkNow(), false);
+
+     if (btn) {
+       btn.addEventListener("click", function (e) {
+         e.stopPropagation();
+         applyTheme(!isDarkNow(), true);
+       });
+     }
+      })();
+
+      (function initTopMenu() {
+        var wrap = $("#topActions");
+        var btn = $("#topMenuBtn");
+        var menu = $("#topActionsMenu");
+        if (!wrap || !btn || !menu) return;
+
+        function closeMenu() {
+          wrap.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var opened = wrap.classList.toggle("open");
+          btn.setAttribute("aria-expanded", opened ? "true" : "false");
+        });
+
+        menu.addEventListener("click", function () {
+          closeMenu();
+        });
+
+        document.addEventListener("click", function (e) {
+          if (wrap.classList.contains("open") && !wrap.contains(e.target)) {
+            closeMenu();
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && wrap.classList.contains("open")) {
+            closeMenu();
+          }
+        });
+      })();
 
     function renderPrintReport() {
         var box = $("#printReport");
