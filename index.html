@@ -1899,12 +1899,16 @@ function clearDashCache() {
       function applyBranding(b) {
         if (!b) return;
         var root = document.documentElement.style;
-        if (isHex(b.primaryColor)) root.setProperty("--primary", b.primaryColor);
-        if (isHex(b.sidebarColor)) {
-          root.setProperty("--deep", b.sidebarColor);
-          var meta = $('meta[name="theme-color"]');
-          if (meta && document.documentElement.getAttribute("data-theme") !== "dark") {
-            meta.setAttribute("content", b.sidebarColor);
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          root.removeProperty("--primary");
+          root.removeProperty("--deep");
+        } else {
+          if (isHex(b.primaryColor)) root.setProperty("--primary", b.primaryColor);
+          if (isHex(b.sidebarColor)) {
+            root.setProperty("--deep", b.sidebarColor);
+            var meta = $('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", b.sidebarColor);
           }
         }
         $$(".js-app-name").forEach(function (el) { el.textContent = b.appName || "SIM Al-Qur'an IBS"; });
@@ -2353,10 +2357,11 @@ function animatePortalRanks(data) {
         function loadPortalRanking(data) {
         if (state.data !== data) return;
 
-        function finish(ranking) {
+       function finish(ranking) {
           if (state.data !== data) return;
           data.rankingPending = false;
           data.ranking = ranking || {};
+          writeDashCache(state.santriId, data._cachePeriodeId || "", data, syncState.syncedAt || Date.now());
 
           var box = document.getElementById("portalRanks");
           if (!box) return;
@@ -2564,122 +2569,137 @@ var autoProgTimer = null;
 
       /* ---------- Masuk & muat data ---------- */
   function loadPortal(id, opts) {
-  opts = opts || {};
-  var reqSeq = ++portalReqSeq;
-  var body = { action: "santri_portal_login", santriId: id, deferRanking: true };
-  if (opts.periodeId) body.periodeId = opts.periodeId;
-  if (opts.refresh) body.refresh = true;
+        opts = opts || {};
+        var reqSeq = ++portalReqSeq;
+        var body = { action: "santri_portal_login", santriId: id, deferRanking: true };
+        if (opts.periodeId) body.periodeId = opts.periodeId;
+        if (opts.refresh) body.refresh = true;
 
- var allowCache = !!(opts.silent || opts.periodeId || opts.refresh || opts.bgSync);
-  var cached = allowCache ? readDashCache(id, opts.periodeId) : null;
-  var hasCache = !!cached;
-  var isOffline = (typeof navigator !== "undefined" && navigator.onLine === false);
+        var allowCache = !!(opts.silent || opts.periodeId || opts.bgSync);
+        var cached = allowCache ? readDashCache(id, opts.periodeId) : null;
+        var hasCache = !!cached;
+        var isOffline = (typeof navigator !== "undefined" && navigator.onLine === false);
+        var skeletonShown = false;
 
-  if (hasCache) {
-    var isNewCached = state.santriId !== cached.data.profile.santriId;
-    state.santriId = cached.data.profile.santriId;
-    state.data = cached.data;
-    if (isNewCached) { state.filter = "all"; state.query = ""; }
-    syncState.syncedAt = cached.syncedAt;
-    syncState.status = isOffline ? "offline" : "syncing";
+        if (opts.refresh) setRefreshBusy(true);
 
-    applyBranding(cached.data.branding);
-    renderDashboard();
-    showApp();
-    finishAutoLogin(opts.fromUrl);
-    Swal.close();
+        if (hasCache) {
+          var isNewCached = state.santriId !== cached.data.profile.santriId;
+          state.santriId = cached.data.profile.santriId;
+          state.data = cached.data;
+          if (isNewCached) { state.filter = "all"; state.query = ""; state.shown = CONFIG.PAGE_SIZE; }
+          else if (opts.periodeId) { state.shown = CONFIG.PAGE_SIZE; }
+          if (isOffline && state.data.rankingPending) {
+            state.data.rankingPending = false;
+          }
+          syncState.syncedAt = cached.syncedAt;
+          syncState.status = isOffline ? "offline" : "syncing";
 
-    if (isOffline) {
-      return Promise.resolve(true);
-    }
-  } else {
-    if (opts.refresh && state.data) {
-      updateSyncStatus("syncing");
-    } else if (opts.periodeId && state.data && typeof renderDashboardSkeleton === "function") {
-      renderDashboardSkeleton(true);
-    } else if (opts.silent && typeof renderDashboardSkeleton === "function") {
-      showApp();
-      renderDashboardSkeleton(false);
-    } else if (!opts.fromUrl) {
-      showLoading(
-        opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : "Memeriksa ID santri"),
-        opts.periodeId && !opts.refresh ? "Menghitung ulang setoran pada periode ini." : "Mohon tunggu, data setoran sedang disiapkan."
-      );
-    }
-  }
+          applyBranding(cached.data.branding);
+          renderDashboard();
+          showApp();
+          finishAutoLogin(opts.fromUrl);
+          Swal.close();
 
+          if (isOffline) {
+            if (opts.refresh) setRefreshBusy(false);
+            return Promise.resolve(true);
+          }
+        } else {
+          if (opts.refresh && state.data) {
+            updateSyncStatus("syncing");
+          } else if (opts.periodeId && state.data && typeof renderDashboardSkeleton === "function") {
+            skeletonShown = true;
+            renderDashboardSkeleton(true);
+          } else if (opts.silent && typeof renderDashboardSkeleton === "function") {
+            skeletonShown = true;
+            showApp();
+            renderDashboardSkeleton(false);
+          } else if (!opts.fromUrl) {
+            showLoading(
+              opts.refresh ? "Memperbarui data" : (opts.periodeId ? "Memuat periode" : "Memeriksa ID santri"),
+              opts.periodeId && !opts.refresh ? "Menghitung ulang setoran pada periode ini." : "Mohon tunggu, data setoran sedang disiapkan."
+            );
+          }
+        }
 
-  return callApi(body).then(function (res) {
-    if (reqSeq !== portalReqSeq) return false;
+        return callApi(body).then(function (res) {
+          if (reqSeq !== portalReqSeq) return false;
 
-    if (!res || !res.success) {
-      if (hasCache || (opts.refresh && state.data)) {
-        updateSyncStatus(navigator.onLine === false ? "offline" : "error");
-        return false;
+          if (!res || !res.success) {
+            if (hasCache || (opts.refresh && state.data)) {
+              updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+              return false;
+            }
+            finishAutoLogin();
+            if (skeletonShown && state.data) renderDashboard();
+            if (opts.silent || opts.fromUrl) { clearSession(); showLogin(); }
+            resetPeriodSelect();
+            var code = (res && res.code) || "ERROR";
+            return Swal.fire({
+              icon: code === "BUSY" || code === "NO_ACCESS" || code === "DISABLED" ? "warning" : "error",
+              title: ERROR_TITLE[code] || "Gagal memuat data",
+              text: (res && res.message) || "Terjadi kesalahan yang tidak diketahui.",
+              confirmButtonText: "Mengerti"
+            }).then(function () {
+              if (!opts.silent && !opts.periodeId) $("#santriIdInput").focus();
+              return false;
+            });
+          }
+
+          var now = Date.now();
+          var isNewLogin = state.santriId !== res.profile.santriId;
+          state.santriId = res.profile.santriId;
+          state.data = res;
+          res._cachePeriodeId = opts.periodeId || "";
+          if (isNewLogin) { state.filter = "all"; state.query = ""; state.shown = CONFIG.PAGE_SIZE; }
+          else if (opts.periodeId) { state.shown = CONFIG.PAGE_SIZE; }
+          if (!opts.periodeId && !opts.refresh) writeSession(res.profile.santriId, opts.remember);
+
+          writeDashCache(res.profile.santriId, opts.periodeId, res, now);
+          syncState.status = "online";
+          syncState.syncedAt = now;
+
+          if (opts.fromUrl && !hasCache) setAutoProgress(92, "Menyiapkan tampilan...");
+          applyBranding(res.branding);
+          renderDashboard();
+          showApp();
+          finishAutoLogin(opts.fromUrl);
+          Swal.close();
+          schedulePwaModal(3000);
+          setTimeout(function () { loadPortalRanking(res); }, 0);
+
+          if (!opts.periodeId && !opts.refresh && !opts.bgSync) sendPortalLog(res.profile.santriId, opts);
+
+          if (!opts.silent && !opts.periodeId && !opts.refresh && !opts.bgSync) {
+            Toast.fire({ icon: "success", title: "Assalamu'alaikum, " + firstName(res.profile.nama) });
+          } else if (opts.refresh) {
+            Toast.fire({ icon: "success", title: "Data diperbarui" });
+          }
+          return true;
+        }).catch(function (err) {
+          if (reqSeq !== portalReqSeq) return false;
+
+          if (hasCache || (opts.refresh && state.data)) {
+            updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+            return false;
+          }
+
+          finishAutoLogin();
+          if (skeletonShown && state.data) renderDashboard();
+          if (opts.silent && err.code !== "NETWORK" && err.code !== "TIMEOUT") { clearSession(); }
+          if (opts.silent || opts.fromUrl) showLogin();
+          resetPeriodSelect();
+          return Swal.fire({
+            icon: "error",
+            title: ERROR_TITLE[err.code] || "Gagal memuat data",
+            text: err.message || String(err),
+            confirmButtonText: "Tutup"
+          }).then(function () { return false; });
+        }).finally(function () {
+          if (reqSeq === portalReqSeq) setRefreshBusy(false);
+        });
       }
-      finishAutoLogin();
-      if (opts.silent || opts.fromUrl) { clearSession(); showLogin(); }
-      resetPeriodSelect();
-      var code = (res && res.code) || "ERROR";
-      return Swal.fire({
-        icon: code === "BUSY" || code === "NO_ACCESS" || code === "DISABLED" ? "warning" : "error",
-        title: ERROR_TITLE[code] || "Gagal memuat data",
-        text: (res && res.message) || "Terjadi kesalahan yang tidak diketahui.",
-        confirmButtonText: "Mengerti"
-      }).then(function () {
-        if (!opts.silent && !opts.periodeId) $("#santriIdInput").focus();
-        return false;
-      });
-    }
-
-    var now = Date.now();
-    var isNewLogin = state.santriId !== res.profile.santriId;
-    state.santriId = res.profile.santriId;
-    state.data = res;
-    if (isNewLogin) { state.filter = "all"; state.query = ""; }
-    if (!opts.periodeId && !opts.refresh) writeSession(res.profile.santriId, opts.remember);
-
-    writeDashCache(res.profile.santriId, opts.periodeId, res, now);
-    syncState.status = "online";
-    syncState.syncedAt = now;
-
-    if (opts.fromUrl && !hasCache) setAutoProgress(92, "Menyiapkan tampilan...");
-    applyBranding(res.branding);
-    renderDashboard();
-    showApp();
-    finishAutoLogin(opts.fromUrl);
-    Swal.close();
-    schedulePwaModal(3000);
-    setTimeout(function () { loadPortalRanking(res); }, 0);
-
-    if (!opts.periodeId && !opts.refresh && !opts.bgSync) sendPortalLog(res.profile.santriId, opts);
-
-    if (!opts.silent && !opts.periodeId && !opts.refresh && !opts.bgSync) {
-      Toast.fire({ icon: "success", title: "Assalamu'alaikum, " + firstName(res.profile.nama) });
-    } else if (opts.refresh) {
-      Toast.fire({ icon: "success", title: "Data diperbarui" });
-    }
-    return true;
-  }).catch(function (err) {
-    if (reqSeq !== portalReqSeq) return false;
-
-    if (hasCache || (opts.refresh && state.data)) {
-      updateSyncStatus(navigator.onLine === false ? "offline" : "error");
-      return false;
-    }
-
-    finishAutoLogin();
-    if (opts.silent && err.code !== "NETWORK" && err.code !== "TIMEOUT") { clearSession(); }
-    if (opts.silent || opts.fromUrl) showLogin();
-    resetPeriodSelect();
-    return Swal.fire({
-      icon: "error",
-      title: ERROR_TITLE[err.code] || "Gagal memuat data",
-      text: err.message || String(err),
-      confirmButtonText: "Tutup"
-    }).then(function () { return false; });
-  });
-}
 
       function resetPeriodSelect() {
         var sel = document.getElementById("periodSelect");
@@ -4583,10 +4603,11 @@ $("#copyIdBtn").addEventListener("click", function () {
         return null;
       }
 
-      function openQrScannerModal() {
+function openQrScannerModal() {
         var scanner = null;
         var running = false;
         var handled = false;
+        var closed = false;
         var fileInput = $("#qrFileInput");
 
         function stopCamera() {
@@ -4655,8 +4676,8 @@ $("#copyIdBtn").addEventListener("click", function () {
               };
             }
 
-            loadQrScannerLib().then(function () {
-              if (!document.getElementById("qrReaderBox")) return;
+          loadQrScannerLib().then(function () {
+              if (closed || !document.getElementById("qrReaderBox")) return;
               scanner = new window.Html5Qrcode("qrReaderBox");
               return scanner.start(
                 { facingMode: "environment" },
@@ -4665,19 +4686,26 @@ $("#copyIdBtn").addEventListener("click", function () {
                 function () {}
               ).then(function () {
                 running = true;
+                if (closed) {
+                  return stopCamera().then(function () {
+                    if (scanner) { try { scanner.clear(); } catch (e) { } }
+                  });
+                }
                 if (statusEl) {
                   statusEl.className = "qr-scan-status";
                   statusEl.textContent = "Arahkan kamera ke QR Code Santri.";
                 }
               });
             }).catch(function () {
+              if (closed) return;
               if (statusEl) {
                 statusEl.className = "qr-scan-status is-err";
                 statusEl.textContent = "Kamera tidak dapat diakses. Gunakan tombol pilih foto QR di bawah.";
               }
             });
           },
-          willClose: function () {
+    willClose: function () {
+            closed = true;
             if (fileInput) fileInput.onchange = null;
             stopCamera().then(function () {
               if (scanner) { try { scanner.clear(); } catch (e) { } }
@@ -4710,7 +4738,7 @@ $("#copyIdBtn").addEventListener("click", function () {
           lastAnimatedRankKey = "";
 syncState.status = "online";
 syncState.syncedAt = 0;
-          state.santriId = ""; state.data = null; state.filter = "all"; state.query = "";
+    state.santriId = ""; state.data = null; state.filter = "all"; state.query = ""; state.shown = CONFIG.PAGE_SIZE;
           state._entries = []; state._juz = null; state._hadits = null;
           $("#dashboard").innerHTML = "";
           $("#printReport").innerHTML = "";
@@ -5172,21 +5200,30 @@ syncState.syncedAt = 0;
           return document.documentElement.getAttribute("data-theme") === "dark";
         }
 
-       function applyTheme(dark, persist) {
-       if (dark) {
-         document.documentElement.setAttribute("data-theme", "dark");
-       } else {
-         document.documentElement.removeAttribute("data-theme");
+     function applyTheme(dark, persist) {
+         var root = document.documentElement.style;
+         var brand = (state.data && state.data.branding) || readStore(CONFIG.BRAND_KEY);
+         if (dark) {
+           document.documentElement.setAttribute("data-theme", "dark");
+           root.removeProperty("--primary");
+           root.removeProperty("--deep");
+         } else {
+           document.documentElement.removeAttribute("data-theme");
+           if (brand && isHex(brand.primaryColor)) root.setProperty("--primary", brand.primaryColor);
+           if (brand && isHex(brand.sidebarColor)) root.setProperty("--deep", brand.sidebarColor);
+         }
+         if (meta) {
+           var lightThemeColor = (brand && isHex(brand.sidebarColor)) ? brand.sidebarColor : "#0b3d2c";
+           meta.setAttribute("content", dark ? "#0c1411" : lightThemeColor);
+         }
+         if (persist) {
+           try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+         }
+         if (btn) {
+           btn.setAttribute("aria-checked", dark ? "true" : "false");
+         }
+         if (label) label.textContent = currentLang === "en" ? "Dark mode" : "Mode gelap";
        }
-       if (meta) meta.setAttribute("content", dark ? "#0c1411" : "#0b3d2c");
-       if (persist) {
-         try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
-       }
-       if (btn) {
-         btn.setAttribute("aria-checked", dark ? "true" : "false");
-       }
-       if (label) label.textContent = currentLang === "en" ? "Dark mode" : "Mode gelap";
-     }
 
      applyTheme(isDarkNow(), false);
 
