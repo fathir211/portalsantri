@@ -3146,7 +3146,7 @@
         if (r.murojaah) parts.push("Murojaah " + r.murojaah);
         if (r.hadits) parts.push("Hadits " + r.hadits);
         return '<li><div><div class="muh-name">' + esc(r.nama) + '</div><span class="muh-sub">' + esc(parts.join(" · ")) + (r.lastDate ? " · Terakhir " + esc(r.lastDate) : "") + '</span></div>' +
-          '<div class="muh-stat"><b>' + num(r.total, 0) + 'x setor</b><span>' + (r.cnt ? "Rata-rata " + num(r.sum / r.cnt, 2) : "Nilai —") + '</span></div></li>';
+          '<div class="muh-stat"><b>' + num(r.total, 0) + (isEn() ? 'x sub.' : 'x setor') + '</b><span>' + (r.cnt ? (isEn() ? "Avg " : "Rata-rata ") + num(r.sum / r.cnt, 2) : (isEn() ? "Score —" : "Nilai —")) + '</span></div></li>';
       }).join("") + '</ul>';
 
       Swal.fire({ title: "Ringkasan per Muhafizh", showCloseButton: true, confirmButtonText: "Tutup", width: 440, html: '<p style="margin:0;font-size:13px">Periode: <b>' + esc(periodeLabel) + '</b></p>' + html });
@@ -3167,7 +3167,7 @@
           '<tr><th>Ziyadah</th><td>' + num(b.ziyadah, 0) + 'x (' + num(b.ziyHal, 1) + ' hal)</td></tr>' +
           '<tr><th>Murojaah</th><td>' + num(b.murojaah, 0) + 'x (' + num(b.murHal, 1) + ' hal)</td></tr>' +
           '<tr><th>Hadits Arbain</th><td>' + num(b.hadits, 0) + 'x (' + num(b.hadJml, 0) + ' hadits)</td></tr>' +
-          '<tr><th>Rata-rata nilai</th><td>' + (avg === null ? "-" : num(avg, 2)) + '</td></tr></table>'
+          '<tr><th>' + (isEn() ? "Average score" : "Rata-rata nilai") + '</th><td>' + (avg === null ? "-" : num(avg, 2)) + '</td></tr></table>'
       });
     }
 
@@ -3544,6 +3544,7 @@
         var t = dt.textContent.trim().toLowerCase();
         if (t === "setoran") dt.textContent = "Submissions";
         else if (t === "rata-rata grade") dt.textContent = "Average grade";
+        else if (t === "rata-rata nilai") dt.textContent = "Average score";
         else if (t === "terakhir") dt.textContent = "Latest";
       });
       $$(".track dd", dash).forEach(function (dd) {
@@ -3811,4 +3812,4 @@
   })();
   </script>
 </body>
-</html> 
+</html>
