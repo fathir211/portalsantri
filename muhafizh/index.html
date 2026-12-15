@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
   <script>
     (function () {
       var saved = "";
@@ -2782,7 +2782,7 @@
       btn.disabled = true;
       btn.textContent = "Memeriksa…";
 
-      callApi({ action: "muhafizh_portal_login", username: u, password: p, deviceInfo: deviceInfo(), token: "" })
+      callApi({ action: "muhafizh_portal_login", username: u, password: p, deviceInfo: deviceInfo(), userAgent: String(navigator.userAgent || ""), token: "" })
         .then(function (res) {
           if (!res || !res.success) {
             throw new PortalError("LOGIN", (res && res.message) || "Username atau password salah.");
