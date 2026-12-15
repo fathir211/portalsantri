@@ -874,16 +874,16 @@
       <div>
         <p class="salam" lang="ar">أَهْلًا وَسَهْلًا</p>
         <h1>Portal Rapor Muhafizh</h1>
-        <p>Pantau langsung rapor hafalan Al-Qur'an, hadits Arbain, dan riwayat setoran santri di kelas.</p>
+        <p>Pantau langsung rapor hafalan Al-Qur'an, hadits Arbain, dan riwayat setoran santri di kelas binaan Anda secara cepat.</p>
       </div>
 
-      <div class="login-foot js-footer">Gunakan akun yang sama dengan SIM Al-Qur'an</div>
+      <div class="login-foot js-footer">Gunakan akun yang sama dengan SIM Murojaah &amp; Forum.</div>
     </section>
 
     <section class="login-main">
       <form id="loginForm" class="login-form" novalidate>
-        <h2>Login Muhafizh</h2>
-        <p class="lead">Gunakan username dan password yang terdaftar di SIM Al-Qur'an.</p>
+        <h2>Masuk Muhafizh</h2>
+        <p class="lead">Pakai username dan password yang terdaftar di sheet User SIM Murojaah.</p>
         <p id="loginNotice" class="login-note" hidden></p>
 
         <div class="field">
@@ -995,6 +995,7 @@
       client: "simMuhafizhPortal.clientId",
       brand: "simMuhafizhPortal.brand",
       dashCache: "simMuhafizhPortal.dashCache",
+      rosterCache: "simMuhafizhPortal.rosterCache",
       lastPick: "simMuhafizhPortal.lastPick",
       theme: "simMuhafizhPortal.theme",
       lang: "simMuhafizhPortal.lang"
@@ -1154,9 +1155,9 @@
       if (exact) all[cacheKey(sid, exact)] = entry;
       if (!per) all[cacheKey(sid, "DEFAULT")] = entry;
       var keys = Object.keys(all);
-      if (keys.length > 10) {
+      if (keys.length > 35) {
         keys.sort(function (a, b) { return (all[a].syncedAt || 0) - (all[b].syncedAt || 0); });
-        while (keys.length > 10) delete all[keys.shift()];
+        while (keys.length > 35) delete all[keys.shift()];
       }
       store.set(KEY.dashCache, all);
     }
@@ -1249,6 +1250,7 @@
       rankAllCache = {};
       store.del(KEY.session);
       store.del(KEY.dashCache);
+      store.del(KEY.rosterCache);
       store.del(KEY.lastPick);
     }
 
@@ -1451,7 +1453,46 @@
         '</section>';
     }
 
-    /* ---------- Muat Roster & Rapor ---------- */
+    /* ---------- Muat Roster & Rapor (Cache Instan + Prefetch) ---------- */
+    var FRESH_RAPOR_MS = 3 * 60 * 1000; // 3 menit: langsung tampil tanpa re-fetch
+    var prefetchInFlight = {};
+
+    function prefetchAdjacentSantri(currentSid, perId) {
+      if (!state.session || !state.session.token) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      var list = santriInSelectedKelas();
+      var idx = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].santriId === currentSid) { idx = i; break; }
+      }
+      if (idx < 0) return;
+
+      var targets = [];
+      if (idx + 1 < list.length) targets.push(list[idx + 1].santriId);
+      if (idx - 1 >= 0) targets.push(list[idx - 1].santriId);
+
+      targets.forEach(function (sid, n) {
+        var existing = readDashCache(sid, perId);
+        if (existing && (Date.now() - existing.syncedAt) < FRESH_RAPOR_MS) return;
+        var pfKey = cacheKey(sid, perId);
+        if (prefetchInFlight[pfKey]) return;
+        prefetchInFlight[pfKey] = true;
+
+        setTimeout(function () {
+          var body = { action: "muhafizh_portal_rapor", santriId: sid, deferRanking: true };
+          if (perId) body.periodeId = perId;
+          callApi(body)
+            .then(function (res) {
+              if (res && res.success && res.profile) {
+                writeDashCache(res.profile.santriId, perId, res, Date.now());
+              }
+            })
+            .catch(function () {})
+            .finally(function () { delete prefetchInFlight[pfKey]; });
+        }, 450 + n * 700);
+      });
+    }
+
     function bootstrapRoster(opts) {
       opts = opts || {};
       if (!state.session || !state.session.token) {
@@ -1461,7 +1502,21 @@
 
       showApp();
       renderUserBar();
-      if (!state.santriList.length) renderDashboardSkeleton(false);
+
+      var cachedRoster = !opts.refresh ? store.get(KEY.rosterCache) : null;
+      var sameUser = cachedRoster && cachedRoster.username === (state.session.user && state.session.user.username);
+      var usedCache = false;
+
+      if (sameUser && Array.isArray(cachedRoster.classes) && cachedRoster.classes.length) {
+        usedCache = true;
+        state.classes = cachedRoster.classes;
+        state.santriList = cachedRoster.santriList || [];
+        renderUserBar();
+        var lastCached = store.get(KEY.lastPick) || {};
+        populateTaskbarSelectors(opts.keepKelas || lastCached.kelas, opts.keepSantriId || lastCached.santriId);
+      } else if (!state.santriList.length) {
+        renderDashboardSkeleton(false);
+      }
 
       return callApi({ action: "muhafizh_portal_roster", refresh: !!opts.refresh })
         .then(function (res) {
@@ -1475,14 +1530,29 @@
           if (res.branding) applyBranding(res.branding);
           state.classes = Array.isArray(res.classes) ? res.classes : [];
           state.santriList = Array.isArray(res.santriList) ? res.santriList : [];
+          store.set(KEY.rosterCache, {
+            username: res.user && res.user.username,
+            classes: state.classes,
+            santriList: state.santriList,
+            savedAt: Date.now()
+          });
+          store.set(KEY.rosterCache, {
+            username: state.session.user && state.session.user.username,
+            classes: state.classes,
+            santriList: state.santriList,
+            savedAt: Date.now()
+          });
           renderUserBar();
 
-          var last = store.get(KEY.lastPick) || {};
-          populateTaskbarSelectors(opts.keepKelas || last.kelas, opts.keepSantriId || last.santriId);
+          if (!usedCache || opts.refresh) {
+            var last = store.get(KEY.lastPick) || {};
+            populateTaskbarSelectors(opts.keepKelas || last.kelas, opts.keepSantriId || last.santriId);
+          }
           return true;
         })
         .catch(function (err) {
           if (err && err.code === "AUTH") return false;
+          if (usedCache) return true;
           Swal.fire({
             icon: "error",
             title: isEn() ? "Failed to load roster" : "Gagal memuat daftar santri",
@@ -1501,6 +1571,7 @@
       var perId = opts.periodeId !== undefined ? opts.periodeId : state.periodeId;
       var cached = !opts.refresh ? readDashCache(sid, perId) : null;
       var isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+      var isFresh = cached && (Date.now() - cached.syncedAt) < FRESH_RAPOR_MS;
 
       if (opts.refresh) $("#refreshBtn").disabled = true;
 
@@ -1511,10 +1582,14 @@
         if (changedStudent) { state.filter = "all"; state.query = ""; state.shown = CONFIG.PAGE_SIZE; }
         else if (opts.periodeId !== undefined) { state.shown = CONFIG.PAGE_SIZE; }
         syncState.syncedAt = cached.syncedAt;
-        syncState.status = isOffline ? "offline" : "syncing";
+        syncState.status = isOffline ? "offline" : (isFresh ? "online" : "syncing");
         renderDashboard();
-        if (isOffline) {
+        if (isOffline || isFresh) {
           if (opts.refresh) $("#refreshBtn").disabled = false;
+          if (!isOffline) {
+            setTimeout(function () { loadPortalRanking(cached.data); }, 0);
+            prefetchAdjacentSantri(sid, perId);
+          }
           return Promise.resolve(true);
         }
       } else {
@@ -1561,6 +1636,7 @@
 
           renderDashboard();
           setTimeout(function () { loadPortalRanking(res); }, 0);
+          prefetchAdjacentSantri(res.profile.santriId, state.periodeId || perId);
           if (opts.refresh) Toast.fire({ icon: "success", title: isEn() ? "Report refreshed" : "Data rapor diperbarui" });
           return true;
         })
