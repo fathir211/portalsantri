@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Portal Muhafizh">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portal Muhafizh | SIM Al-Qur'an IBS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+  <script>
+    (function () {
+      var saved = "";
+      try { saved = localStorage.getItem("simMuhafizhPortal.theme") || localStorage.getItem("simSantriPortal.theme") || ""; } catch (e) {}
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#0c1411");
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --paper: #eef2ec;
+      --surface: #ffffff;
+      --ink: #17231d;
+      --muted: #5b6a62;
+      --line: #d7e0d5;
+      --primary: #15803d;
+      --deep: #0b3d2c;
+      --gold: #b7862c;
+      --danger: #b42318;
+      --soft: color-mix(in srgb, var(--primary) 12%, white);
+      --radius-panel: 18px;
+      --radius-cell: 5px;
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --arabic: "Amiri", "Traditional Arabic", "Times New Roman", serif;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #0c1411;
+      --surface: #14201b;
+      --ink: #e7f0ea;
+      --muted: #94a89e;
+      --line: #24362e;
+      --primary: #1ea856;
+      --deep: #0f3225;
+      --gold: #d4a348;
+      --danger: #f87171;
+      --soft: color-mix(in srgb, var(--primary) 18%, var(--surface));
+    }
+
+    html[data-theme="dark"] .mushaf { border: 1px solid #1d4a39; }
+    html[data-theme="dark"] .chip-ok,
+    html[data-theme="dark"] .avatar,
+    html[data-theme="dark"] .grade,
+    html[data-theme="dark"] .juz-missing-range,
+    html[data-theme="dark"] .juz-page-cell.done,
+    html[data-theme="dark"] .rank-list li.is-self,
+    html[data-theme="dark"] .muhafizh-btn,
+    html[data-theme="dark"] .muh-name,
+    html[data-theme="dark"] .muh-stat b,
+    html[data-theme="dark"] .qr-id-code,
+    html[data-theme="dark"] .swal2-styled.swal-btn-report { color: #86efac !important; }
+    html[data-theme="dark"] .swal2-html-container [style*="var(--deep)"] { color: #86efac !important; }
+    html[data-theme="dark"] .profile-ranks .chip {
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+    }
+    html[data-theme="dark"] .period-box select,
+    html[data-theme="dark"] .tb-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a89e' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    }
+    html[data-theme="dark"] .swal2-popup {
+      background: var(--surface) !important;
+      border: 1px solid var(--line);
+    }
+    html[data-theme="dark"] .swal2-close { color: var(--muted) !important; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--paper);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 55%, white); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ================= LOGIN (Gaya Forum Murojaah + Portal Santri) ================= */
+    .login {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+    }
+    .login-side {
+      position: relative;
+      overflow: hidden;
+      background: var(--deep);
+      color: #eaf3ec;
+      padding: 48px 44px; padding: 48px clamp(28px, 5vw, 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 40px;
+    }
+    .login-side::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .09;
+      background-image:
+        linear-gradient(45deg, #fff 1px, transparent 1px),
+        linear-gradient(-45deg, #fff 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
+    .login-side > * { position: relative; }
+    .brand-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 48px; height: 48px; border-radius: 13px;
+      background: #fff; padding: 5px; object-fit: contain; flex: none;
+    }
+    .brand-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
+    .brand-inst { font-size: 13px; opacity: .75; }
+    .login-side .salam {
+      font-family: var(--arabic);
+      font-size: clamp(44px, 6vw, 72px);
+      line-height: 1.3;
+      color: #e9cf95;
+      margin: 0 0 18px;
+      direction: rtl;
+      text-align: left;
+    }
+    .login-side h1 {
+      font-size: clamp(30px, 3.6vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -.02em;
+      margin: 0 0 14px;
+      font-weight: 800;
+    }
+    .login-side p:not(.salam) { margin: 0; max-width: 36ch; font-size: 16px; opacity: .85; }
+    .login-foot { font-size: 13px; opacity: .65; }
+
+    .login-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+    }
+    .login-form { width: 100%; max-width: 380px; }
+    .login-form h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+    .login-form .lead { color: var(--muted); margin: 0 0 24px; font-size: 14.5px; }
+    .field { margin-bottom: 16px; }
+    .field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 7px; }
+    .text-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 15px;
+      transition: border-color .15s;
+    }
+    .text-input:focus { outline: 0; border-color: var(--primary); }
+    .pw-wrap { position: relative; }
+    .pw-wrap .text-input { padding-right: 88px; }
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pw-toggle:hover { color: var(--ink); }
+    .form-error {
+      color: var(--danger);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 4px 0 14px;
+    }
+    .login-note {
+      background: color-mix(in srgb, var(--gold) 15%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      margin: 0 0 18px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 0; cursor: pointer;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      transition: filter .15s, transform .05s;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn[disabled] { opacity: .6; cursor: progress; }
+    .btn-block { width: 100%; font-size: 15.5px; padding: 14px 20px; }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    .btn-ghost:hover { background: var(--surface); filter: none; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+    /* ================= TASKBAR / TOPBAR MUHAFIZH ================= */
+    .topbar {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      background: color-mix(in srgb, var(--paper) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar .brand-logo { width: 38px; height: 38px; border-radius: 10px; padding: 4px; border: 1px solid var(--line); }
+    .topbar .brand-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .brand-inst { font-size: 12px; opacity: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Taskbar pemilih kelas & santri */
+    .taskbar-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .tb-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding-left: 10px;
+      min-width: 0;
+      transition: border-color .15s;
+    }
+    .tb-field:focus-within { border-color: var(--primary); }
+    .tb-field-kelas { flex: 0 1 260px; }
+    .tb-field-santri { flex: 1 1 320px; }
+    .tb-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      padding-right: 8px;
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      flex: none;
+    }
+    .tb-select {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 0;
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235b6a62' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+      appearance: none;
+      padding: 8px 28px 8px 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .tb-select:focus { outline: 0; }
+    .tb-nav {
+      display: inline-flex;
+      gap: 4px;
+      flex: none;
+    }
+    .tb-nav-btn {
+      width: 34px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 800;
+      transition: background .15s, border-color .15s;
+    }
+    .tb-nav-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft); }
+    .tb-nav-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .top-actions { position: relative; display: flex; align-items: center; gap: 6px; flex: none; }
+    .top-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+    }
+    .top-actions-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 190px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(11, 61, 44, .14);
+      flex-direction: column;
+      gap: 2px;
+      z-index: 40;
+    }
+    .top-actions.open .top-actions-menu { display: flex; }
+    .top-actions-menu .btn-sm {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .top-actions-menu .btn-sm:hover,
+    .top-actions-menu .btn-sm:active { background: var(--paper); filter: none; }
+    .top-actions-menu .theme-switch { margin-left: auto; }
+    .top-actions-menu .mobile-only-ico { display: inline-block; flex: none; }
+    .top-actions-menu #logoutBtn { margin-top: 6px; color: #b91c1c; position: relative; }
+    html[data-theme="dark"] .top-actions-menu #logoutBtn { color: #f87171; }
+    .top-actions-menu #logoutBtn::before { content: ""; position: absolute; top: -4px; left: 8px; right: 8px; height: 1px; background: var(--line); }
+
+    .theme-switch {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--line);
+      flex: none;
+      transition: background .2s ease;
+    }
+    .theme-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+      transition: transform .2s ease;
+    }
+    html[data-theme="dark"] .theme-switch,
+    #themeBtn[aria-checked="true"] .theme-switch { background: var(--primary); }
+    html[data-theme="dark"] .theme-switch::after,
+    #themeBtn[aria-checked="true"] .theme-switch::after { transform: translateX(14px); }
+
+    /* ================= DASHBOARD ================= */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+
+    .identity {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px 32px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+    .greet { color: var(--muted); font-size: 14px; margin: 0 0 2px; }
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--muted);
+      margin: 0 0 6px;
+      flex-wrap: wrap;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 8px;
+      background: #9ca3af;
+      transition: background-color .2s ease, box-shadow .2s ease;
+    }
+    .sync-status[data-sync="online"] .sync-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); }
+    .sync-status[data-sync="offline"] .sync-dot { background: #9ca3af; box-shadow: none; }
+    .sync-status[data-sync="syncing"] .sync-dot { background: #eab308; animation: syncPulse 1.2s ease-in-out infinite; }
+    .sync-status[data-sync="error"] .sync-dot { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .18); }
+    @keyframes syncPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .38; transform: scale(.82); } }
+
+    .identity h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -.025em;
+      margin: 0 0 10px;
+      font-weight: 800;
+    }
+    .activity-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+    .activity-note.is-ok .activity-dot { background: var(--primary); }
+    .activity-note.is-warn .activity-dot { background: var(--gold); }
+    .activity-note.is-idle .activity-dot { background: #c2410c; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .chip-ok { background: var(--soft); border-color: transparent; color: var(--deep); }
+    .chip-warn { background: #fdf3dc; border-color: transparent; color: #7a5410; }
+    .chip-id { font-variant-numeric: tabular-nums; letter-spacing: .04em; cursor: pointer; }
+    .chip-id:hover { border-color: var(--primary); }
+
+    .rank-delta { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; }
+    .rank-delta.is-up { color: var(--primary); }
+    .rank-delta.is-down { color: #b91c1c; }
+    html[data-theme="dark"] .rank-delta.is-down { color: #f87171; }
+    .chip-rank {
+      display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, transform .12s ease;
+    }
+    .chip-rank::after { content: "›"; font-size: 1.15em; line-height: 1; margin-left: 1px; opacity: .65; }
+    .chip-rank:hover { background: color-mix(in srgb, currentColor 10%, transparent); border-color: color-mix(in srgb, currentColor 35%, transparent); }
+
+    .rank-list { list-style: none; padding: 0; margin: 12px 0 0; text-align: left; }
+    .rank-list.is-expanded { max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+    .rank-list li {
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center;
+      padding: 9px 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink);
+    }
+    .rank-list li.is-self { background: var(--soft); border-radius: 10px; border-top-color: transparent; color: var(--deep); font-weight: 700; }
+    .rank-list li.is-self + li { border-top-color: transparent; }
+    .rank-num { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .rank-list li.is-self .rank-num { color: var(--primary); }
+    .rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-name small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .rank-more-btn {
+      display: block; width: 100%; margin-top: 10px; padding: 8px 10px; border: 0;
+      background: transparent; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 10px;
+    }
+    .rank-more-btn:hover { background: rgba(0, 0, 0, .05); }
+    .rank-count-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+    .period-box label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .period-box select {
+      min-width: 220px;
+      padding: 10px 38px 10px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235b6a62' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
+      appearance: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+      padding: 24px;
+    }
+    .panel + .panel, .grid-2 + .panel, .panel + .grid-2 { margin-top: 20px; }
+    .panel h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .panel-sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+
+    /* ---- Peta 30 juz ---- */
+    .mushaf { background: var(--deep); color: #eaf3ec; border: 0; padding: 28px; }
+    .mushaf .panel-sub { color: rgba(234,243,236,.7); }
+    .mushaf-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 22px; }
+    .juz-big { font-size: clamp(44px, 7vw, 68px); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+    .juz-big small { font-size: 18px; font-weight: 600; letter-spacing: 0; opacity: .75; margin-left: 6px; }
+    .juz-caption { margin-top: 8px; font-size: 14px; opacity: .8; }
+    .figs { display: flex; gap: 28px; }
+    .fig { text-align: right; }
+    .fig b { display: block; font-size: 26px; line-height: 1.1; font-weight: 800; }
+    .fig span { font-size: 13px; opacity: .72; }
+
+    .juz-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 6px; }
+    .juz-cell {
+      aspect-ratio: 1 / 1.15; border-radius: var(--radius-cell);
+      border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04);
+      color: rgba(234,243,236,.55); font-size: 13px; font-weight: 700;
+      display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; font-variant-numeric: tabular-nums;
+    }
+    .juz-cell.mur { background: #e9cf95; border-color: #e9cf95; color: var(--deep); }
+    .juz-cell.ziy { background: repeating-linear-gradient(135deg, rgba(233,207,149,.28) 0 4px, transparent 4px 8px); border-color: rgba(233,207,149,.55); color: #f3e3bd; }
+    .juz-cell.mur-progress { background: #236a57; border: 2px dashed #a9dcc7; color: #fff; }
+    .juz-cell:hover { outline: 2px solid #fff; outline-offset: 1px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; font-size: 13px; opacity: .85; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+    .legend .l-ziy { background: repeating-linear-gradient(135deg, rgba(233,207,149,.6) 0 3px, transparent 3px 6px); border: 1px solid rgba(233,207,149,.6); }
+    .legend .l-mur { background: #e9cf95; }
+    .legend .l-progress { background: #236a57; border: 2px dashed #a9dcc7; }
+    .legend .l-none { border: 1px solid rgba(255,255,255,.3); }
+
+    /* ---- Tiga jalur setoran ---- */
+    .tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .track { padding: 4px 24px; }
+    .track:first-child { padding-left: 0; }
+    .track:last-child { padding-right: 0; }
+    .track + .track { border-left: 1px solid var(--line); }
+    .track h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--muted); }
+    .track .num { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+    .track .num small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+    .track dl { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+    .track dt { color: var(--muted); }
+    .track dd { margin: 0; font-weight: 600; text-align: right; }
+    .bar { height: 8px; background: var(--paper); border-radius: 999px; overflow: hidden; margin-top: 14px; }
+    .bar > span { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+    .bar-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; margin-top: 20px; }
+    .grid-2 > .panel { margin-top: 0; }
+
+    /* ---- Hadits ---- */
+    .hadits-grid { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); gap: 6px; }
+    .h-cell {
+      aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--line); background: transparent;
+      padding: 0; font-size: 10.5px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .h-cell:hover { border-color: var(--primary); color: var(--deep); }
+    .h-cell.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .hadits-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .hadits-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .hadits-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+    .hadits-legend .hl-on { background: var(--primary); border: 1.5px solid var(--primary); }
+    .hadits-legend .hl-off { background: transparent; border: 1.5px solid var(--line); }
+
+    /* ---- Target & catatan ---- */
+    .note { border-left: 3px solid var(--gold); padding: 4px 0 4px 16px; margin: 0; font-size: 15px; white-space: pre-line; }
+    .note-empty { color: var(--muted); font-size: 14px; }
+    .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 18px; font-size: 14px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; font-weight: 600; }
+
+    /* ---- Aktivitas bulanan ---- */
+    .chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 14px; align-items: end; height: 190px; padding-top: 10px; }
+    .col {
+      display: flex; flex-direction: column; align-items: stretch; height: 100%; justify-content: flex-end; gap: 6px;
+      border: 0; background: transparent; padding: 4px 2px; border-radius: 10px; cursor: pointer;
+    }
+    .col:hover { background: var(--paper); }
+    .stack { display: flex; flex-direction: column-reverse; border-radius: 8px 8px 3px 3px; overflow: hidden; min-height: 3px; background: var(--paper); }
+    .stack span { display: block; }
+    .s-ziy { background: var(--primary); }
+    .s-mur { background: color-mix(in srgb, var(--primary) 45%, white); }
+    .s-had { background: var(--gold); }
+    .col-total { text-align: center; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .col-label { text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+    .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 14px; }
+    .chart-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+    /* ---- Riwayat ---- */
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .seg { display: inline-flex; background: var(--paper); border-radius: 12px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+    .seg button {
+      border: 0; background: transparent; cursor: pointer; padding: 7px 14px; border-radius: 9px;
+      font-size: 14px; font-weight: 600; color: var(--muted);
+    }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(23,35,29,.12); }
+    .search { flex: 1; min-width: 180px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .search:focus { outline: 0; border-color: var(--primary); }
+    .rows { list-style: none; margin: 0; padding: 0; }
+    .row {
+      display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+      padding: 12px 8px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 8px;
+    }
+    .row:hover { background: var(--paper); }
+    .row-date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .row-date b { display: block; color: var(--ink); font-size: 14px; }
+    .row-main { min-width: 0; }
+    .row-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kind { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .k-ziyadah { background: var(--primary); }
+    .k-murojaah { background: color-mix(in srgb, var(--primary) 45%, white); }
+    .k-hadits { background: var(--gold); }
+    .grade { min-width: 44px; text-align: center; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--deep); font-weight: 800; font-size: 13px; }
+    .empty { text-align: center; color: var(--muted); padding: 32px 12px; border-top: 1px solid var(--line); }
+    .more { display: flex; justify-content: center; margin-top: 16px; }
+    .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 16px 0; }
+
+    /* ---- Avatar & Profil ---- */
+    .identity .profile-row { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+    .identity .profile-row h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    .identity .profile-info { flex: 1; min-width: 0; }
+    .identity .profile-ranks { margin-top: 8px; }
+    .identity .meta-group { display: contents; }
+    .identity .meta-group > .chip { gap: 0; }
+    .identity .meta-prefix { margin-right: .3em; }
+    .profile-ranks .chip {
+      background: var(--surface); color: var(--deep); font-weight: 700;
+      border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+      box-shadow: 0 2px 6px rgba(11, 61, 44, .07);
+    }
+    .avatar {
+      position: relative; flex: none; width: 72px; height: 72px; border-radius: 50%;
+      border: 2px solid var(--surface); background: var(--soft); color: var(--deep);
+      font-weight: 800; font-size: 24px; padding: 0; cursor: default;
+      box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ---- Modal & Detail ---- */
+    .swal2-close { position: absolute !important; top: 14px !important; right: 16px !important; width: 36px !important; height: 36px !important; border-radius: 50% !important; color: var(--muted) !important; font-size: 26px !important; }
+    .swal2-popup { font-family: var(--font) !important; border-radius: 20px !important; color: var(--ink) !important; }
+    .swal2-title { font-size: 21px !important; letter-spacing: -.01em; }
+    .swal2-html-container { font-size: 15px !important; color: var(--muted) !important; }
+    .swal2-styled.swal2-confirm { background: var(--primary) !important; border-radius: 12px !important; font-weight: 700 !important; }
+    .swal2-styled.swal2-cancel { background: var(--paper) !important; color: var(--ink) !important; border-radius: 12px !important; font-weight: 700 !important; }
+    .swal2-styled.swal-btn-report {
+      background: transparent !important; color: var(--deep) !important;
+      border: 1.5px solid var(--line) !important; border-radius: 12px !important; font-weight: 700 !important;
+    }
+    .detail-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; color: var(--ink); }
+    .detail-table th { color: var(--muted); font-weight: 500; padding: 8px 10px 8px 0; width: 38%; vertical-align: top; }
+    .detail-table td { font-weight: 600; padding: 8px 0; }
+    .detail-table tr + tr th, .detail-table tr + tr td { border-top: 1px solid var(--line); }
+    .juz-list { list-style: none; padding: 0; margin: 0; text-align: left; max-height: 300px; overflow: auto; }
+    .juz-list li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); display: flex; justify-content: space-between; gap: 12px; }
+    .juz-list li span { color: var(--muted); }
+    .juz-more-btn { display: none; width: 100%; margin-top: 4px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .juz-missing-box { margin: 14px 0 6px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+    .juz-missing-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 4px; }
+    .juz-missing-range { font-size: 14px; font-weight: 700; color: var(--deep); line-height: 1.45; font-variant-numeric: tabular-nums; }
+    .juz-page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; margin-top: 10px; }
+    @media (min-width: 761px) { .juz-page-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+    .juz-page-cell { height: 30px; border-radius: 6px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+    .juz-page-cell.done { background: var(--soft); color: var(--deep); border: 1px solid color-mix(in srgb, var(--primary) 30%, white); }
+    .juz-page-cell.miss { background: var(--surface); color: var(--ink); border: 1.5px dashed var(--gold); }
+    .juz-page-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .juz-page-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+    .juz-page-legend .p-done { background: var(--soft); border: 1px solid color-mix(in srgb, var(--primary) 35%, white); }
+    .juz-page-legend .p-miss { background: var(--surface); border: 1.5px dashed var(--gold); }
+
+    .report-form { text-align: left; display: grid; gap: 10px; margin-top: 6px; }
+    .report-form label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .report-form select, .report-form input, .report-form textarea { width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14px; }
+    .report-form textarea { resize: vertical; min-height: 82px; }
+    .report-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qr-box { width: 210px; height: 210px; margin: 8px auto 12px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+    .qr-box img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    .qr-id-code { font-size: 15px; font-weight: 800; letter-spacing: .05em; color: var(--deep); margin: 0 0 4px; }
+    .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+
+    .muhafizh-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--paper); color: var(--deep); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .muhafizh-btn::after { content: "›"; font-size: 1.15em; line-height: 1; opacity: .65; }
+    .muhafizh-btn:hover { background: var(--soft); border-color: color-mix(in srgb, var(--primary) 40%, white); }
+    .muh-list { list-style: none; padding: 0; margin: 12px 0 0; text-align: left; max-height: 52vh; overflow-y: auto; }
+    .muh-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+    .muh-name { font-weight: 700; color: var(--deep); }
+    .muh-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .muh-stat { text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+    .muh-stat b { display: block; color: var(--deep); font-size: 14px; }
+    .muh-stat span { display: block; font-size: 12.5px; color: var(--muted); }
+
+    .grade-dist { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .grade-dist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+    .grade-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--paper); }
+    .grade-bar span { display: block; height: 100%; min-width: 4px; }
+    .grade-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .grade-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .grade-legend i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .grade-legend b { color: var(--ink); font-weight: 700; }
+
+    /* ---- Empty & Skeleton ---- */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+    }
+    .empty-state h2 { margin: 0 0 8px; font-size: 20px; }
+    .empty-state p { margin: 0 auto; max-width: 42ch; color: var(--muted); }
+
+    .rank-loading { display: inline-flex; align-items: center; gap: 8px; }
+    .rank-skeleton { display: inline-block; width: 34px; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--surface), var(--line)); background-size: 200% 100%; animation: rank-shimmer 1.4s ease-in-out infinite; }
+    @keyframes rank-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .sk { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--line), var(--surface), var(--line)); background-size: 200% 100%; animation: rank-shimmer 1.4s ease-in-out infinite; }
+    .sk-dark { background: linear-gradient(90deg, rgba(255,255,255,.09), rgba(255,255,255,.2), rgba(255,255,255,.09)); background-size: 200% 100%; }
+    .sk-pill { border-radius: 999px; }
+    .sk-circle { border-radius: 50%; flex: none; }
+    .sk-juz-cell { aspect-ratio: 1 / 1; border-radius: var(--radius-cell); }
+
+    /* ================= RESPONSIF ================= */
+    @media (max-width: 1020px) {
+      .topbar-inner { flex-wrap: wrap; gap: 10px; }
+      .topbar .brand-row { flex: 1; }
+      .taskbar-picker { order: 3; flex: 1 0 100%; max-width: none; }
+    }
+    @media (max-width: 900px) {
+      .login { grid-template-columns: minmax(0, 1fr); }
+      .login-side { padding: 32px 24px 36px; gap: 24px; }
+      .login-side .salam { font-size: 44px; margin-bottom: 8px; }
+      .login-foot { display: none; }
+      .login-main { padding: 32px 20px 48px; align-items: flex-start; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .wrap { padding: 16px 14px 40px; }
+      .topbar-inner { padding: 10px 14px; }
+      .taskbar-picker { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+      .tb-field-kelas { grid-column: 1 / -1; }
+      .tb-field-santri { grid-column: 1; }
+      .tb-nav { grid-column: 2; }
+
+
+      .identity { grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+      .avatar { width: 56px; height: 56px; font-size: 20px; }
+      .period-box { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+      .period-box label { margin: 0; padding-right: 8px; border-right: 1px solid var(--line); font-size: 11px; text-transform: uppercase; }
+      .period-box select { flex: 1; min-width: 0; width: 100%; border: 0; background-color: transparent; padding: 7px 30px 7px 4px; font-size: 13px; }
+      .panel { padding: 18px 15px; }
+      .mushaf { padding: 20px 15px; }
+      .mushaf-top { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+      .juz-big { font-size: 40px; }
+      .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.14); }
+      .fig { text-align: left; }
+      .fig b { font-size: 21px; }
+      .juz-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+      .tracks { grid-template-columns: 1fr; }
+      .track, .track:first-child, .track:last-child { padding: 18px 0; }
+      .track + .track { border-left: 0; border-top: 1px solid var(--line); }
+      .hadits-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+      .h-cell { font-size: 12px; }
+      .row { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 10px; padding: 12px 4px; }
+      .seg { width: 100%; }
+      .seg button { flex: 1; padding: 7px 8px; }
+      .juz-list:not(.is-expanded) { max-height: none; overflow: visible; }
+      .juz-list:not(.is-expanded) li:nth-child(n + 2) { display: none; }
+      .juz-more-btn { display: block; }
+    }
+
+    /* ================= CETAK A4 ================= */
+    .print-only { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 13mm 14mm; }
+      body { background: #fff !important; color: #111827 !important; padding: 0 !important; font-size: 11px; line-height: 1.45; }
+      body.can-print #loginView,
+      body.can-print #appView,
+      .swal2-container { display: none !important; }
+      body.can-print #printReport { display: block !important; }
+      .pr-kop { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 2px solid var(--deep); padding-bottom: 10px; margin-bottom: 12px; }
+      .pr-brand { display: flex; align-items: center; gap: 10px; }
+      .pr-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 8px; border: 1px solid #d7e0d5; padding: 3px; }
+      .pr-app { font-size: 14px; font-weight: 800; color: var(--deep); line-height: 1.2; }
+      .pr-inst { font-size: 11px; color: #4b5563; }
+      .pr-doc { text-align: right; }
+      .pr-doc-title { font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--deep); text-transform: uppercase; }
+      .pr-doc-sub { font-size: 10.5px; color: #4b5563; margin-top: 2px; }
+      .pr-id { display: flex; align-items: center; gap: 14px; background: #f6f8f5; border: 1px solid #d7e0d5; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-photo { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid #d7e0d5; flex: none; }
+      .pr-id-grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+      .pr-kv span { display: block; font-size: 9.5px; color: #6b7280; text-transform: uppercase; }
+      .pr-kv b { display: block; font-size: 11.5px; color: #111827; font-weight: 700; }
+      .pr-sec { margin-bottom: 12px; break-inside: avoid; }
+      .pr-sec-open { margin-bottom: 12px; }
+      .pr-h { font-size: 11.5px; font-weight: 800; color: var(--deep); text-transform: uppercase; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d7e0d5; }
+      .pr-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .pr-card { border: 1px solid #d7e0d5; border-radius: 8px; padding: 8px 10px; background: #fff; }
+      .pr-card-t { font-size: 10px; font-weight: 700; color: #5b6a62; text-transform: uppercase; }
+      .pr-card-num { font-size: 18px; font-weight: 800; color: var(--deep); line-height: 1.2; margin: 2px 0 4px; }
+      .pr-card-num small { font-size: 10px; font-weight: 600; color: #5b6a62; margin-left: 3px; }
+      .pr-card-meta { font-size: 10px; color: #374151; line-height: 1.45; }
+      .pr-juz-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; margin-top: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-juz { height: 24px; border-radius: 4px; border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .pr-juz.mur { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .pr-juz.prog { background: #e8f5ee; border: 1.5px dashed var(--primary); color: var(--deep); }
+      .pr-juz.ziy { background: repeating-linear-gradient(135deg, #e5efe9 0 3px, #fff 3px 6px); border-color: var(--primary); color: var(--deep); }
+      .pr-leg { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 9.5px; color: #4b5563; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid #cbd5e1; background: #f8fafc; }
+      .pr-leg .l-mur { background: var(--primary); border-color: var(--primary); }
+      .pr-leg .l-prog { background: #e8f5ee; border: 1.5px dashed var(--primary); }
+      .pr-leg .l-ziy { background: repeating-linear-gradient(135deg, #e5efe9 0 2px, #fff 2px 4px); border-color: var(--primary); }
+      .pr-rem { margin-top: 7px; padding: 7px 9px; background: #fafaf8; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 10px; color: #374151; }
+      .pr-had-grid { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); gap: 4px; margin-top: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-had { height: 22px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .pr-had.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .pr-leg .l-hon { border-radius: 50%; background: var(--primary); border-color: var(--primary); }
+      .pr-leg .l-hoff { border-radius: 50%; }
+      .pr-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+      .pr-note { border-left: 3px solid var(--gold); padding: 4px 0 4px 10px; font-size: 10.5px; color: #1f2937; white-space: pre-line; margin: 0; }
+      .pr-muted { color: #6b7280; font-size: 10.5px; margin: 0; }
+      .pr-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+      .pr-table thead { display: table-header-group; }
+      .pr-table tr { break-inside: avoid; }
+      .pr-table th { background: #eef2ec; color: var(--deep); text-align: left; font-weight: 700; padding: 5px 6px; border: 1px solid #d7e0d5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-table td { padding: 4.5px 6px; border: 1px solid #e2e8f0; vertical-align: top; color: #111827; }
+      .pr-table td.c { text-align: center; white-space: nowrap; }
+      .pr-foot { margin-top: 12px; padding-top: 6px; border-top: 1px solid #d7e0d5; display: flex; justify-content: space-between; font-size: 9.5px; color: #6b7280; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HALAMAN MASUK MUHAFIZH ================= -->
+  <main id="loginView" class="login">
+    <section class="login-side">
+      <div class="brand-row">
+        <img class="brand-logo js-logo" alt="" hidden>
+        <div>
+          <div class="brand-name js-app-name">SIM Al-Qur'an IBS</div>
+          <div class="brand-inst js-inst">MAS Al-Ihsan Boarding School Riau</div>
+        </div>
+      </div>
+
+      <div>
+        <p class="salam" lang="ar">أَهْلًا وَسَهْلًا</p>
+        <h1>Portal Rapor Muhafizh</h1>
+        <p>Pantau langsung rapor hafalan Al-Qur'an, hadits Arbain, dan riwayat setoran santri di kelas binaan Anda secara cepat.</p>
+      </div>
+
+      <div class="login-foot js-footer">Gunakan akun yang sama dengan SIM Murojaah &amp; Forum.</div>
+    </section>
+
+    <section class="login-main">
+      <form id="loginForm" class="login-form" novalidate>
+        <h2>Masuk Muhafizh</h2>
+        <p class="lead">Pakai username dan password yang terdaftar di sheet User SIM Murojaah.</p>
+        <p id="loginNotice" class="login-note" hidden></p>
+
+        <div class="field">
+          <label class="field-label" for="lUser">Username</label>
+          <input id="lUser" class="text-input" name="username" type="text"
+                 autocomplete="username" autocapitalize="none" spellcheck="false"
+                 placeholder="Masukkan username" required>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="lPass">Password</label>
+          <div class="pw-wrap">
+            <input id="lPass" class="text-input" name="password" type="password"
+                   autocomplete="current-password" placeholder="Masukkan password" required>
+            <button type="button" class="pw-toggle" id="togglePw" aria-controls="lPass" aria-pressed="false">Lihat</button>
+          </div>
+        </div>
+
+        <p id="loginError" class="form-error" role="alert" hidden></p>
+
+        <button class="btn btn-block" type="submit" id="loginSubmitBtn">Masuk</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ================= DASHBOARD MUHAFIZH ================= -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <img class="brand-logo js-logo" alt="" hidden>
+          <div style="min-width:0">
+            <div class="brand-name" id="muhafizhNameBar">Portal Muhafizh</div>
+            <div class="brand-inst" id="muhafizhRoleBar">SIM Al-Qur'an IBS</div>
+          </div>
+        </div>
+
+        <!-- Menu Taskbar: Pilih Kelas & Pilih Santri -->
+        <div class="taskbar-picker" role="region" aria-label="Pilih kelas dan santri">
+          <div class="tb-field tb-field-kelas">
+            <label class="tb-lbl" for="kelasSelect" id="lblKelas">Kelas</label>
+            <select id="kelasSelect" class="tb-select" aria-label="Pilih kelas"></select>
+          </div>
+
+          <div class="tb-field tb-field-santri">
+            <label class="tb-lbl" for="santriSelect" id="lblSantri">Santri</label>
+            <select id="santriSelect" class="tb-select" aria-label="Pilih santri"></select>
+          </div>
+
+          <div class="tb-nav">
+            <button type="button" class="tb-nav-btn" id="prevSantriBtn" title="Santri sebelumnya" aria-label="Santri sebelumnya">&#8249;</button>
+            <button type="button" class="tb-nav-btn" id="nextSantriBtn" title="Santri berikutnya" aria-label="Santri berikutnya">&#8250;</button>
+          </div>
+        </div>
+
+        <div class="top-actions" id="topActions">
+          <button class="btn btn-ghost btn-sm top-menu-btn" type="button" id="topMenuBtn" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+          <div class="top-actions-menu" id="topActionsMenu" role="menu">
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshBtn" title="Muat ulang data" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span class="label">Muat ulang</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="printBtn" title="Cetak rapor santri" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/></svg>
+              <span class="label">Cetak</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="themeBtn" title="Mode gelap" role="menuitemcheckbox" aria-checked="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span class="label" id="themeLabel">Mode gelap</span>
+              <span class="theme-switch" aria-hidden="true"></span>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="langBtn" title="Ganti bahasa (ID / EN)" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span class="label" id="langLabel">Bahasa: ID</span>
+            </button>
+            <button class="btn btn-sm" type="button" id="logoutBtn" role="menuitem">
+              <svg class="mobile-only-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="dashboard"></main>
+  </div>
+
+  <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+       KONFIGURASI
+       URL Web App Apps Script sama dengan Portal Santri & Forum
+       ========================================================= */
+    var CONFIG = {
+      API_URL: "https://script.google.com/macros/s/AKfycbxv29VDLzUWt-J6rEL-KcqylOGqilnPiijfibo-xj6mX7Pu3kAz6l1av9OkMddtX_Kw-Q/exec",
+      TIMEOUT_MS: 45000,
+      PAGE_SIZE: 20
+    };
+
+    var KEY = {
+      session: "simMuhafizhPortal.session",
+      lastUser: "simMuhafizhPortal.lastUser",
+      client: "simMuhafizhPortal.clientId",
+      brand: "simMuhafizhPortal.brand",
+      dashCache: "simMuhafizhPortal.dashCache",
+      lastPick: "simMuhafizhPortal.lastPick",
+      theme: "simMuhafizhPortal.theme",
+      lang: "simMuhafizhPortal.lang"
+    };
+
+    var store = {
+      get: function (k, fb) {
+        try {
+          var v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : (fb === undefined ? null : fb);
+        } catch (e) { return fb === undefined ? null : fb; }
+      },
+      set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+      del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+
+    var state = {
+      session: store.get(KEY.session),
+      classes: [],
+      santriList: [],
+      selectedKelas: "",
+      santriId: "",
+      periodeId: "",
+      data: null,
+      filter: "all",
+      query: "",
+      shown: CONFIG.PAGE_SIZE,
+      _entries: [],
+      _juz: null,
+      _hadits: null,
+      _months: []
+    };
+
+    if (state.session && (!state.session.token || Number(state.session.expiresAt) < Date.now())) {
+      state.session = null;
+      store.del(KEY.session);
+    }
+
+    var portalReqSeq = 0;
+    var syncState = { status: "online", syncedAt: 0 };
+    var rankAllCache = {};
+    var fotoMemCache = {};
+
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+    var Toast = (typeof window.Swal !== "undefined" && Swal.mixin)
+      ? Swal.mixin({
+          toast: true,
+          position: "top-end",
+          showConfirmButton: false,
+          timer: 2600,
+          timerProgressBar: true
+        })
+      : { fire: function () { return Promise.resolve({}); } };
+
+    /* ---------- Util ---------- */
+    function esc(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function num(v, digits) {
+      var n = Number(v);
+      if (!isFinite(n)) return "0";
+      return n.toLocaleString("id-ID", { maximumFractionDigits: digits == null ? 1 : digits });
+    }
+    function clean(v) {
+      var s = String(v == null ? "" : v).trim();
+      return s === "-" ? "" : s;
+    }
+    function isHex(c) { return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c || "").trim()); }
+    function initials(name) {
+      return String(name || "S").trim().split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join("").toUpperCase();
+    }
+
+    function clientId() {
+      var id = store.get(KEY.client);
+      if (!id) {
+        var bytes = new Uint8Array(10);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+        id = "MHF" + Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        store.set(KEY.client, id);
+      }
+      return id;
+    }
+
+    function deviceInfo() {
+      return "Portal Muhafizh | " + String(navigator.userAgent || "").slice(0, 180) + " [CLIENT_ID:" + clientId() + "]";
+    }
+
+    /* ---------- Bahasa ---------- */
+    var currentLang = "id";
+    (function () {
+      var saved = "";
+      try { saved = localStorage.getItem(KEY.lang) || ""; } catch (e) {}
+      if (saved === "id" || saved === "en") currentLang = saved;
+    })();
+    function isEn() { return currentLang === "en"; }
+
+    /* ---------- Status Sinkronisasi ---------- */
+    function formatSyncTime(ts) {
+      if (!ts) return "";
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+      var timeStr = pad(d.getHours()) + ":" + pad(d.getMinutes());
+      var now = new Date();
+      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) return timeStr;
+      var mId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      var mEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return isEn() ? (mEn[d.getMonth()] + " " + d.getDate() + ", " + timeStr) : (d.getDate() + " " + mId[d.getMonth()] + ", " + timeStr);
+    }
+
+    function getSyncInfo() {
+      var en = isEn();
+      var t = formatSyncTime(syncState.syncedAt);
+      var mode = syncState.status || "online";
+      if (mode !== "syncing" && typeof navigator !== "undefined" && navigator.onLine === false) mode = "offline";
+      var text = "";
+      if (mode === "syncing") text = en ? "Updating student report..." : "Sedang memuat rapor santri...";
+      else if (mode === "offline") text = en ? (t ? "Offline · Last synced " + t : "Offline mode") : (t ? "Mode offline · Terakhir sinkron " + t : "Mode offline");
+      else if (mode === "error") text = en ? (t ? "Update failed · Last synced " + t : "Update failed") : (t ? "Gagal memperbarui · Terakhir sinkron " + t : "Gagal memperbarui");
+      else text = en ? (t ? "Online · Last synced " + t : "Online") : (t ? "Online · Terakhir sinkron " + t : "Online");
+      return { mode: mode, text: text };
+    }
+
+    function syncStatusHtml() {
+      var info = getSyncInfo();
+      return '<p class="greet sync-status" id="syncStatus" data-sync="' + info.mode + '" aria-live="polite">' +
+        '<span class="sync-dot" aria-hidden="true"></span>' +
+        '<span class="sync-text">' + esc(info.text) + '</span></p>';
+    }
+
+    function updateSyncStatus(mode, ts) {
+      if (mode) syncState.status = mode;
+      if (ts) syncState.syncedAt = ts;
+      var el = $("#syncStatus");
+      if (!el) return;
+      var info = getSyncInfo();
+      el.setAttribute("data-sync", info.mode);
+      var txt = el.querySelector(".sync-text");
+      if (txt) txt.textContent = info.text;
+    }
+
+    /* ---------- Cache Rapor per Santri ---------- */
+    function cacheKey(sid, per) { return String(sid || "").toUpperCase() + "::" + (per || "DEFAULT"); }
+    function readDashCache(sid, per) {
+      var all = store.get(KEY.dashCache, {}) || {};
+      var it = all[cacheKey(sid, per)];
+      return (it && it.data && it.data.profile) ? it : null;
+    }
+    function writeDashCache(sid, per, payload, ts) {
+      var all = store.get(KEY.dashCache, {}) || {};
+      var entry = { data: payload, syncedAt: ts || Date.now() };
+      var exact = per || (payload && payload.periode ? payload.periode.id : "");
+      if (exact) all[cacheKey(sid, exact)] = entry;
+      if (!per) all[cacheKey(sid, "DEFAULT")] = entry;
+      var keys = Object.keys(all);
+      if (keys.length > 10) {
+        keys.sort(function (a, b) { return (all[a].syncedAt || 0) - (all[b].syncedAt || 0); });
+        while (keys.length > 10) delete all[keys.shift()];
+      }
+      store.set(KEY.dashCache, all);
+    }
+
+    /* ---------- Branding ---------- */
+    function applyBranding(b) {
+      if (!b) return;
+      var root = document.documentElement.style;
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) {
+        root.removeProperty("--primary");
+        root.removeProperty("--deep");
+      } else {
+        if (isHex(b.primaryColor)) root.setProperty("--primary", b.primaryColor);
+        if (isHex(b.sidebarColor)) {
+          root.setProperty("--deep", b.sidebarColor);
+          var meta = $('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", b.sidebarColor);
+        }
+      }
+      $$(".js-app-name").forEach(function (el) { el.textContent = b.appName || "SIM Al-Qur'an IBS"; });
+      $$(".js-inst").forEach(function (el) { if (b.institutionName) el.textContent = b.institutionName; });
+      $$(".js-footer").forEach(function (el) { if (b.footerText) el.textContent = b.footerText; });
+      $$(".js-logo").forEach(function (img) {
+        if (b.logoUrl) {
+          img.onerror = function () { img.hidden = true; };
+          img.onload = function () { img.hidden = false; };
+          img.src = b.logoUrl;
+        } else {
+          img.hidden = true;
+        }
+      });
+      document.title = "Portal Muhafizh | " + (b.appName || "SIM Al-Qur'an IBS");
+      store.set(KEY.brand, b);
+    }
+
+    /* ---------- API (Sama dengan Forum Murojaah) ---------- */
+    function PortalError(code, message, info) {
+      this.code = code;
+      this.message = message;
+      this.info = info || {};
+    }
+
+    function callApi(body) {
+      var payload = Object.assign({}, body || {});
+      if (state.session && state.session.token && payload.token === undefined) {
+        payload.token = state.session.token;
+      }
+
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, CONFIG.TIMEOUT_MS);
+
+      return fetch(CONFIG.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow",
+        signal: ctrl ? ctrl.signal : undefined
+      })
+        .then(function (res) { return res.text(); })
+        .then(function (text) {
+          var json;
+          try { json = JSON.parse(text); }
+          catch (e) {
+            throw new PortalError("PARSE", "Jawaban server tidak terbaca. Pastikan PortalMuhafizh.gs sudah dipasang dan Web App sudah di-deploy versi baru.");
+          }
+          if (json && (json.authError || json.sessionExpired)) {
+            handleAuthExpired(json.message || "Sesi login berakhir. Silakan masuk kembali.");
+            throw new PortalError("AUTH", json.message || "Sesi berakhir.", { auth: true });
+          }
+          return json;
+        })
+        .catch(function (err) {
+          if (err instanceof PortalError) throw err;
+          if (err && err.name === "AbortError") {
+            throw new PortalError("TIMEOUT", "Server terlalu lama merespons. Periksa koneksi lalu coba lagi.");
+          }
+          throw new PortalError("NETWORK", "Tidak bisa terhubung ke server. Periksa koneksi internet Anda.");
+        })
+        .finally(function () { clearTimeout(timer); });
+    }
+
+    function clearAllSession() {
+      state.session = null;
+      state.classes = [];
+      state.santriList = [];
+      state.selectedKelas = "";
+      state.santriId = "";
+      state.data = null;
+      rankAllCache = {};
+      store.del(KEY.session);
+      store.del(KEY.dashCache);
+      store.del(KEY.lastPick);
+    }
+
+    function handleAuthExpired(msg) {
+      clearAllSession();
+      showLogin(msg);
+    }
+
+    function showLogin(notice) {
+      $("#appView").hidden = true;
+      $("#loginView").hidden = false;
+      var noteEl = $("#loginNotice");
+      if (noteEl) {
+        noteEl.textContent = notice || "";
+        noteEl.hidden = !notice;
+      }
+      var errEl = $("#loginError");
+      if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+      var last = store.get(KEY.lastUser) || "";
+      if (last && !$("#lUser").value) $("#lUser").value = last;
+      $("#lPass").value = "";
+      window.scrollTo(0, 0);
+      setTimeout(function () { (last ? $("#lPass") : $("#lUser")).focus(); }, 60);
+    }
+
+    function showApp() {
+      $("#loginView").hidden = true;
+      $("#appView").hidden = false;
+    }
+
+    /* ---------- Taskbar: Kelas & Santri ---------- */
+    function renderUserBar() {
+      var u = (state.session && state.session.user) || {};
+      $("#muhafizhNameBar").textContent = u.nama || "Portal Muhafizh";
+      var role = u.roleLabel || (u.isAdmin ? "Admin" : "Muhafizh");
+      var clsCount = state.classes.length;
+      $("#muhafizhRoleBar").textContent = role + (clsCount ? (" · " + clsCount + (isEn() ? " classes" : " kelas")) : "");
+    }
+
+    function santriInSelectedKelas() {
+      if (!state.selectedKelas || state.selectedKelas === "ALL") return state.santriList.slice();
+      return state.santriList.filter(function (s) { return s.kelas === state.selectedKelas; });
+    }
+
+    function populateTaskbarSelectors(preferKelas, preferSantriId) {
+      var kelasSel = $("#kelasSelect");
+      var santriSel = $("#santriSelect");
+      var prevBtn = $("#prevSantriBtn");
+      var nextBtn = $("#nextSantriBtn");
+
+      var classes = state.classes || [];
+      if (!classes.length) {
+        kelasSel.innerHTML = '<option value="">' + (isEn() ? "No class access" : "Belum ada kelas binaan") + '</option>';
+        kelasSel.disabled = true;
+        santriSel.innerHTML = '<option value="">—</option>';
+        santriSel.disabled = true;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        renderEmptyAccess();
+        return;
+      }
+
+      kelasSel.disabled = false;
+      var opts = [];
+      if (classes.length > 1) {
+        opts.push('<option value="ALL">' + (isEn() ? "All my classes (" : "Semua kelas saya (") + state.santriList.length + ')</option>');
+      }
+      classes.forEach(function (k) {
+        var cnt = state.santriList.filter(function (s) { return s.kelas === k; }).length;
+        opts.push('<option value="' + esc(k) + '">' + esc(k) + ' (' + cnt + ')</option>');
+      });
+      kelasSel.innerHTML = opts.join("");
+
+      var chosenKelas = preferKelas && (preferKelas === "ALL" ? classes.length > 1 : classes.indexOf(preferKelas) >= 0)
+        ? preferKelas
+        : classes[0];
+      state.selectedKelas = chosenKelas;
+      kelasSel.value = chosenKelas;
+
+      populateSantriOptions(preferSantriId);
+    }
+
+    function populateSantriOptions(preferSantriId) {
+      var santriSel = $("#santriSelect");
+      var prevBtn = $("#prevSantriBtn");
+      var nextBtn = $("#nextSantriBtn");
+      var list = santriInSelectedKelas();
+
+      if (!list.length) {
+        santriSel.innerHTML = '<option value="">' + (isEn() ? "No students in this class" : "Belum ada santri di kelas ini") + '</option>';
+        santriSel.disabled = true;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        state.santriId = "";
+        state.data = null;
+        $("#dashboard").innerHTML =
+          '<section class="empty-state"><h2>' + (isEn() ? "No students found" : "Belum ada santri di kelas ini") + '</h2>' +
+          '<p>' + (isEn() ? "Choose another class from the top bar." : "Silakan pilih kelas lain pada menu taskbar di atas.") + '</p></section>';
+        return;
+      }
+
+      santriSel.disabled = false;
+      var showClassTag = state.selectedKelas === "ALL";
+      santriSel.innerHTML = list.map(function (s, idx) {
+        var extra = showClassTag && s.kelas ? " — " + s.kelas : "";
+        var nonAktif = s.active === false ? " [Nonaktif]" : "";
+        return '<option value="' + esc(s.santriId) + '">' + (idx + 1) + ". " + esc(s.nama) + esc(extra + nonAktif) + '</option>';
+      }).join("");
+
+      var found = preferSantriId && list.some(function (s) { return s.santriId === preferSantriId; });
+      var chosenId = found ? preferSantriId : list[0].santriId;
+      santriSel.value = chosenId;
+      updateNavButtons();
+
+      if (chosenId !== state.santriId || !state.data) {
+        selectSantri(chosenId);
+      }
+    }
+
+    function updateNavButtons() {
+      var list = santriInSelectedKelas();
+      var idx = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].santriId === $("#santriSelect").value) { idx = i; break; }
+      }
+      $("#prevSantriBtn").disabled = idx <= 0;
+      $("#nextSantriBtn").disabled = idx < 0 || idx >= list.length - 1;
+    }
+
+    function stepSantri(delta) {
+      var list = santriInSelectedKelas();
+      var cur = $("#santriSelect").value;
+      var idx = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].santriId === cur) { idx = i; break; }
+      }
+      var nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < list.length) {
+        var nextId = list[nextIdx].santriId;
+        $("#santriSelect").value = nextId;
+        updateNavButtons();
+        selectSantri(nextId);
+      }
+    }
+
+    function selectSantri(sid, opts) {
+      if (!sid) return;
+      opts = opts || {};
+      store.set(KEY.lastPick, { kelas: state.selectedKelas, santriId: sid });
+      loadSantriRapor(sid, opts);
+    }
+
+    function renderEmptyAccess() {
+      $("#dashboard").innerHTML =
+        '<section class="empty-state">' +
+          '<h2>' + (isEn() ? "No assigned classes yet" : "Belum ada kelas yang terhubung") + '</h2>' +
+          '<p>' + (isEn()
+            ? "Your account has not been assigned to any class in the system. Please contact the admin to assign your Muhafizh class access."
+            : "Akun Anda belum terhubung dengan kelas binaan di data Muhafizh Kelas. Silakan hubungi admin untuk menambahkan akses kelas Anda.") + '</p>' +
+        '</section>';
+    }
+
+    /* ---------- Skeleton ---------- */
+    function renderDashboardSkeleton(keepIdentity) {
+      var dash = $("#dashboard");
+      if (!dash) return;
+      var juzSk = "";
+      for (var i = 0; i < 30; i++) juzSk += '<div class="sk sk-dark sk-juz-cell"></div>';
+
+      var identityHtml = "";
+      if (keepIdentity) {
+        var existing = dash.querySelector(".identity");
+        if (existing) identityHtml = existing.outerHTML;
+      }
+      if (!identityHtml) {
+        identityHtml =
+          '<section class="identity" aria-hidden="true">' +
+            '<div>' +
+              '<div class="greet"><span class="sk" style="width:140px;height:14px"></span></div>' +
+              '<div class="profile-row">' +
+                '<div class="sk sk-circle" style="width:64px;height:64px"></div>' +
+                '<div class="profile-info">' +
+                  '<span class="sk" style="width:72%;max-width:280px;height:24px;margin-bottom:8px"></span>' +
+                  '<span class="sk" style="width:48%;max-width:180px;height:14px"></span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="period-box"><span class="sk" style="width:200px;height:40px"></span></div>' +
+          '</section>';
+      }
+
+      dash.innerHTML =
+        identityHtml +
+        '<section class="panel mushaf" aria-hidden="true">' +
+          '<div class="mushaf-top">' +
+            '<div><span class="sk sk-dark" style="width:140px;height:46px;margin-bottom:10px"></span><span class="sk sk-dark" style="width:280px;max-width:85%;height:14px"></span></div>' +
+            '<div class="figs"><div class="fig"><span class="sk sk-dark" style="width:48px;height:24px"></span></div><div class="fig"><span class="sk sk-dark" style="width:48px;height:24px"></span></div><div class="fig"><span class="sk sk-dark" style="width:54px;height:24px"></span></div></div>' +
+          '</div>' +
+          '<div class="juz-grid">' + juzSk + '</div>' +
+        '</section>';
+    }
+
+    /* ---------- Muat Roster & Rapor ---------- */
+    function bootstrapRoster(opts) {
+      opts = opts || {};
+      if (!state.session || !state.session.token) {
+        showLogin();
+        return Promise.resolve(false);
+      }
+
+      showApp();
+      renderUserBar();
+      if (!state.santriList.length) renderDashboardSkeleton(false);
+
+      return callApi({ action: "muhafizh_portal_roster", refresh: !!opts.refresh })
+        .then(function (res) {
+          if (!res || !res.success) {
+            throw new PortalError("ROSTER", (res && res.message) || "Gagal memuat daftar kelas dan santri.");
+          }
+          if (res.user) {
+            state.session.user = res.user;
+            store.set(KEY.session, state.session);
+          }
+          if (res.branding) applyBranding(res.branding);
+          state.classes = Array.isArray(res.classes) ? res.classes : [];
+          state.santriList = Array.isArray(res.santriList) ? res.santriList : [];
+          renderUserBar();
+
+          var last = store.get(KEY.lastPick) || {};
+          populateTaskbarSelectors(opts.keepKelas || last.kelas, opts.keepSantriId || last.santriId);
+          return true;
+        })
+        .catch(function (err) {
+          if (err && err.code === "AUTH") return false;
+          Swal.fire({
+            icon: "error",
+            title: isEn() ? "Failed to load roster" : "Gagal memuat daftar santri",
+            text: err.message || String(err),
+            confirmButtonText: isEn() ? "Retry" : "Coba lagi"
+          }).then(function (r) {
+            if (r.isConfirmed) bootstrapRoster(opts);
+          });
+          return false;
+        });
+    }
+
+    function loadSantriRapor(sid, opts) {
+      opts = opts || {};
+      var reqSeq = ++portalReqSeq;
+      var perId = opts.periodeId !== undefined ? opts.periodeId : state.periodeId;
+      var cached = !opts.refresh ? readDashCache(sid, perId) : null;
+      var isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+
+      if (opts.refresh) $("#refreshBtn").disabled = true;
+
+      if (cached) {
+        var changedStudent = state.santriId !== sid;
+        state.santriId = sid;
+        state.data = cached.data;
+        if (changedStudent) { state.filter = "all"; state.query = ""; state.shown = CONFIG.PAGE_SIZE; }
+        else if (opts.periodeId !== undefined) { state.shown = CONFIG.PAGE_SIZE; }
+        syncState.syncedAt = cached.syncedAt;
+        syncState.status = isOffline ? "offline" : "syncing";
+        renderDashboard();
+        if (isOffline) {
+          if (opts.refresh) $("#refreshBtn").disabled = false;
+          return Promise.resolve(true);
+        }
+      } else {
+        state.santriId = sid;
+        renderDashboardSkeleton(opts.periodeId !== undefined && !!state.data);
+      }
+
+      var body = {
+        action: "muhafizh_portal_rapor",
+        santriId: sid,
+        deferRanking: true
+      };
+      if (perId) body.periodeId = perId;
+      if (opts.refresh) body.refresh = true;
+
+      return callApi(body)
+        .then(function (res) {
+          if (reqSeq !== portalReqSeq) return false;
+          if (!res || !res.success) {
+            if (cached) {
+              updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+              return false;
+            }
+            Swal.fire({
+              icon: "error",
+              title: isEn() ? "Failed to load report" : "Gagal memuat rapor",
+              text: (res && res.message) || "Terjadi kesalahan saat mengambil data santri.",
+              confirmButtonText: isEn() ? "Close" : "Tutup"
+            });
+            return false;
+          }
+
+          var now = Date.now();
+          var isNew = state.santriId !== res.profile.santriId;
+          state.santriId = res.profile.santriId;
+          state.data = res;
+          if (res.periode && res.periode.id) state.periodeId = res.periode.id;
+          if (isNew || opts.periodeId !== undefined) { state.shown = CONFIG.PAGE_SIZE; }
+          if (res.branding) applyBranding(res.branding);
+
+          writeDashCache(res.profile.santriId, perId, res, now);
+          syncState.status = "online";
+          syncState.syncedAt = now;
+
+          renderDashboard();
+          setTimeout(function () { loadPortalRanking(res); }, 0);
+          if (opts.refresh) Toast.fire({ icon: "success", title: isEn() ? "Report refreshed" : "Data rapor diperbarui" });
+          return true;
+        })
+        .catch(function (err) {
+          if (reqSeq !== portalReqSeq || (err && err.code === "AUTH")) return false;
+          if (cached) {
+            updateSyncStatus(navigator.onLine === false ? "offline" : "error");
+            return false;
+          }
+          $("#dashboard").innerHTML =
+            '<section class="empty-state"><h2>' + (isEn() ? "Failed to load report" : "Gagal memuat rapor santri") + '</h2>' +
+            '<p>' + esc(err.message || "Periksa koneksi internet Anda.") + '</p>' +
+            '<div style="margin-top:16px"><button type="button" class="btn btn-sm" id="retryRaporBtn">' + (isEn() ? "Try again" : "Coba lagi") + '</button></div></section>';
+          var rb = $("#retryRaporBtn");
+          if (rb) rb.addEventListener("click", function () { loadSantriRapor(sid, opts); });
+          return false;
+        })
+        .finally(function () {
+          if (reqSeq === portalReqSeq) $("#refreshBtn").disabled = false;
+        });
+    }
+
+    /* ---------- Ranking Async ---------- */
+    function rankDeltaHtml(delta) {
+      if (!Number.isInteger(delta) || delta === 0) return "";
+      return delta > 0
+        ? ' <span class="rank-delta is-up">▲' + delta + "</span>"
+        : ' <span class="rank-delta is-down">▼' + Math.abs(delta) + "</span>";
+    }
+    function rankDeltaNote(delta, dateStr) {
+      if (!Number.isInteger(delta) || delta === 0) return "";
+      var dir = delta > 0 ? ("Naik " + delta) : ("Turun " + Math.abs(delta));
+      return " • " + dir + " peringkat" + (dateStr ? " sejak " + dateStr : "");
+    }
+
+    function loadPortalRanking(data) {
+      if (state.data !== data || !data.rankingPending) return;
+      function finish(ranking) {
+        if (state.data !== data) return;
+        data.rankingPending = false;
+        data.ranking = ranking || {};
+        writeDashCache(state.santriId, state.periodeId, data, syncState.syncedAt || Date.now());
+        var box = $("#portalRanks");
+        if (!box) return;
+        function chip(scope, label, value, delta, title) {
+          if (!Number.isInteger(value) || value <= 0) return '<span class="chip">' + label + ' —</span>';
+          return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(title + rankDeltaNote(delta, data.ranking.snapshotDate)) + '">' +
+            label + ' #' + value + rankDeltaHtml(delta) + '</button>';
+        }
+        box.innerHTML =
+          chip("global", "Global Rank", data.ranking.globalRank, data.ranking.globalDelta, "Seluruh santri") +
+          chip("local", "Local Rank", data.ranking.localRank, data.ranking.localDelta, data.ranking.rombel ? "Rombel " + data.ranking.rombel : "Rombel");
+      }
+      if (!data.rankingToken) { finish(null); return; }
+
+      var deadline = Date.now() + 90000;
+      var delay = 2000;
+      var done = false;
+      function complete(r) { if (!done) { done = true; finish(r); } }
+      function retry() {
+        if (done || state.data !== data || Date.now() >= deadline) { complete(null); return; }
+        setTimeout(req, delay);
+        delay = Math.min(delay + 1000, 5000);
+      }
+      function req() {
+        if (done || state.data !== data) return;
+        callApi({ action: "santri_portal_rank", rankingToken: data.rankingToken, token: "" })
+          .then(function (res) {
+            if (done || state.data !== data) return;
+            if (res && res.success && res.pending) { retry(); return; }
+            complete(res && res.success ? res.ranking : null);
+          })
+          .catch(function (err) {
+            if (err && (err.code === "TIMEOUT" || err.code === "NETWORK")) retry();
+            else complete(null);
+          });
+      }
+      req();
+    }
+
+    /* ---------- Olah Data Rapor (Sama dengan Portal Santri) ---------- */
+    function collectRange(text, max) {
+      var set = {};
+      String(text || "").replace(/(\d+)\s*[-–]\s*(\d+)|(\d+)/g, function (m, a, b, c) {
+        if (a && b) {
+          var x = +a, y = +b;
+          if (x > y) { var t = x; x = y; y = t; }
+          if (y - x <= max) for (var i = x; i <= y; i++) if (i >= 1 && i <= max) set[i] = true;
+        } else {
+          var n = +c;
+          if (n >= 1 && n <= max) set[n] = true;
+        }
+        return m;
+      });
+      return Object.keys(set).map(Number);
+    }
+
+    function allEntries(d) {
+      var list = [];
+      [["ziyadah", d.ziyadah], ["murojaah", d.murojaah], ["hadits", d.hadits]].forEach(function (pair) {
+        ((pair[1] && pair[1].entries) || []).forEach(function (e) {
+          list.push(Object.assign({ kind: pair[0] }, e));
+        });
+      });
+      list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+      return list;
+    }
+
+    function juzPageTotal(j) { return j === 1 ? 21 : (j === 30 ? 23 : 20); }
+    function juzFirstPage(j) { return j === 1 ? 1 : (j - 1) * 20 + 2; }
+
+    function daftarRentangPortal(nomor) {
+      var hasil = [];
+      for (var i = 0; i < nomor.length; i++) {
+        var awal = nomor[i];
+        while (i + 1 < nomor.length && nomor[i + 1] === nomor[i] + 1) i++;
+        hasil.push(awal === nomor[i] ? String(awal) : awal + "–" + nomor[i]);
+      }
+      return hasil.join(", ");
+    }
+
+    function entryJuzPages(e, j) {
+      var detail = clean(e.halDetail);
+      var juzs = collectRange(e.juz, 30);
+      if (!detail || /ayat|\bQS\b|surah|surat/i.test(detail)) return null;
+      var multiAbs = false;
+      if (/juz/i.test(detail)) {
+        var segments = detail.split(/(?=juz\s*\d+)/i);
+        var matching = segments.filter(function (part) {
+          var match = part.match(/^juz\s*(\d+)\s*[:=–-]?\s*/i);
+          return match && +match[1] === j;
+        });
+        if (matching.length !== 1) return null;
+        detail = matching[0].replace(/^juz\s*(\d+)\s*[:=–-]?\s*/i, "").replace(/[;|]\s*$/, "");
+      } else if (juzs.length !== 1) {
+        if (!juzs.length) return null;
+        multiAbs = true;
+      }
+      detail = detail.replace(/\b(?:halaman|hal|hlm|pages?)\.?\s*[:=]?\s*/gi, "")
+        .replace(/\s+s\.?d\.?\s+|\s+sampai\s+/gi, "-")
+        .replace(/\s+dan\s+/gi, ",").trim();
+      if (!/^\d+(?:\s*[-–—]\s*\d+)?(?:\s*[,;]\s*\d+(?:\s*[-–—]\s*\d+)?)*$/.test(detail)) return null;
+
+      var total = juzPageTotal(j), pages = {}, firstPage = juzFirstPage(j), lastPage = firstPage + total - 1;
+      if (multiAbs) {
+        var minJ = Math.min.apply(null, juzs), maxJ = Math.max.apply(null, juzs);
+        var lo = juzFirstPage(minJ), hi = juzFirstPage(maxJ) + juzPageTotal(maxJ) - 1;
+        var okAbs = detail.split(/[,;]/).every(function (part) {
+          var b = part.trim().split(/\s*[-–—]\s*/).map(Number);
+          var s = b[0], en = b.length > 1 ? b[1] : s;
+          if (s < lo || en > hi || s > en) return false;
+          for (var n = Math.max(s, firstPage); n <= Math.min(en, lastPage); n++) pages[n - firstPage + 1] = true;
+          return true;
+        });
+        return okAbs ? Object.keys(pages).map(Number) : null;
+      }
+
+      var numbers = detail.match(/\d+/g).map(Number);
+      var mushaf = numbers.every(function (n) { return n >= firstPage && n <= lastPage; });
+      var valid = detail.split(/[,;]/).every(function (part) {
+        var bounds = part.trim().split(/\s*[-–—]\s*/).map(Number);
+        var start = bounds[0], end = bounds.length > 1 ? bounds[1] : start;
+        if (mushaf) { start -= firstPage - 1; end -= firstPage - 1; }
+        if (start < 1 || end > total || start > end) return false;
+        for (var n = start; n <= end; n++) pages[n] = true;
+        return true;
+      });
+      return valid ? Object.keys(pages).map(Number) : null;
+    }
+
+    function juzMap(d) {
+      var map = {};
+      for (var j = 1; j <= 30; j++) map[j] = { ziyadah: [], murojaah: [], total: juzPageTotal(j), cakupan: {} };
+
+      ["ziyadah", "murojaah"].forEach(function (kind) {
+        var section = d[kind] || {};
+        (section.entries || []).forEach(function (e) {
+          collectRange(e.juz, 30).forEach(function (j) { map[j][kind].push(e); });
+        });
+        var pack = section.cakupanHalaman;
+        var hasPack = pack && /^[012]{604}$/.test(pack.kode);
+
+        for (var j = 1; j <= 30; j++) {
+          var first = juzFirstPage(j), total = map[j].total;
+          var done = 0, kosong = [], separuh = [], pages = [], unresolved = 0;
+          if (hasPack) {
+            unresolved = Number(pack.belumTerbaca || 0);
+            for (var p = first; p < first + total; p++) {
+              var bobot = Number(pack.kode[p - 1]) / 2;
+              done += bobot;
+              pages.push({ num: p, bobot: bobot });
+              if (bobot === 0) kosong.push(p);
+              if (bobot === 0.5) separuh.push(p);
+            }
+          } else {
+            var covered = {};
+            map[j][kind].forEach(function (e) {
+              var ps = entryJuzPages(e, j);
+              if (ps === null) { unresolved++; return; }
+              ps.forEach(function (n) { covered[n] = true; });
+            });
+            for (var n = 1; n <= total; n++) {
+              var pNum = first + n - 1;
+              var b = covered[n] ? 1 : 0;
+              done += b;
+              pages.push({ num: pNum, bobot: b });
+              if (b === 0) kosong.push(pNum);
+            }
+          }
+          map[j].cakupan[kind] = { done: done, kosong: daftarRentangPortal(kosong), separuh: daftarRentangPortal(separuh), unresolved: unresolved, pages: pages };
+        }
+      });
+
+      Object.keys(map).forEach(function (j) {
+        var cell = map[j], m = cell.cakupan.murojaah;
+        cell.done = m ? m.done : 0;
+        cell.unresolved = m ? m.unresolved : 0;
+        cell.complete = !!m && m.done === cell.total;
+        cell.status = cell.complete ? "Selesai" : (cell.done > 0 || cell.murojaah.length ? "Sedang berjalan" : "Belum dimulai");
+      });
+      return map;
+    }
+
+    var HADITS_ARBAIN = [
+      "Amal Tergantung Niat", "Islam, Iman, dan Ihsan", "Rukun Islam", "Proses Penciptaan Manusia dan Takdirnya",
+      "Tertolaknya Amalan Bid'ah", "Halal dan Haram Telah Jelas", "Agama adalah Nasihat", "Terpeliharanya Darah dan Harta Seorang Muslim",
+      "Melaksanakan Perintah Sesuai Kemampuan", "Allah Maha Baik dan Hanya Menerima yang Baik", "Tinggalkan yang Meragukanmu",
+      "Meninggalkan Perkara yang Tidak Bermanfaat", "Mencintai Saudaranya Sebagaimana Mencintai Dirinya Sendiri", "Sebab-Sebab Halalnya Darah Seorang Muslim",
+      "Berkata Baik atau Diam", "Jangan Marah", "Berbuat Baik dalam Segala Hal", "Bertakwa kepada Allah dan Berakhlak Mulia",
+      "Jagalah Allah, Niscaya Allah Menjagamu", "Jika Engkau Tidak Malu, Berbuatlah Sesukamu", "Beriman kepada Allah Kemudian Istiqamah",
+      "Jalan Menuju Surga", "Kesucian adalah Sebagian dari Iman", "Haramnya Berbuat Zalim", "Berbagai Macam Sedekah",
+      "Sedekah bagi Setiap Persendian", "Kebaikan adalah Akhlak Mulia", "Wasiat untuk Berpegang Teguh pada Sunnah", "Pintu-Pintu Kebaikan",
+      "Batasan-Batasan Allah", "Zuhud di Dunia", "Tidak Boleh Membahayakan Diri Sendiri dan Orang Lain",
+      "Bukti bagi Penuduh dan Sumpah bagi yang Mengingkari", "Kewajiban Mengubah Kemungkaran", "Persaudaraan Sesama Muslim",
+      "Keutamaan Membantu Sesama Muslim dan Menuntut Ilmu", "Lipat Ganda Pahala Kebaikan", "Wali Allah dan Jalan Mendekatkan Diri kepada-Nya",
+      "Dimaafkannya Kesalahan karena Tidak Sengaja, Lupa, dan Dipaksa", "Jadilah di Dunia Seperti Orang Asing", "Menundukkan Hawa Nafsu", "Luasnya Ampunan Allah"
+    ];
+
+    var HADITS_PERAWI = [
+      "Umar bin al-Khaththab · HR. Bukhari & Muslim", "Umar bin al-Khaththab · HR. Muslim", "Abdullah bin Umar · HR. Bukhari & Muslim",
+      "Abdullah bin Mas'ud · HR. Bukhari & Muslim", "Aisyah binti Abu Bakar · HR. Bukhari & Muslim", "An-Nu'man bin Basyir · HR. Bukhari & Muslim",
+      "Tamim bin Aus ad-Dari · HR. Muslim", "Abdullah bin Umar · HR. Bukhari & Muslim", "Abu Hurairah · HR. Bukhari & Muslim",
+      "Abu Hurairah · HR. Muslim", "Al-Hasan bin Ali · HR. Tirmidzi & Nasa'i", "Abu Hurairah · HR. Tirmidzi",
+      "Anas bin Malik · HR. Bukhari & Muslim", "Abdullah bin Mas'ud · HR. Bukhari & Muslim", "Abu Hurairah · HR. Bukhari & Muslim",
+      "Abu Hurairah · HR. Bukhari", "Syaddad bin Aus · HR. Muslim", "Abu Dzar & Mu'adz bin Jabal · HR. Tirmidzi",
+      "Abdullah bin Abbas · HR. Tirmidzi", "Abu Mas'ud 'Uqbah bin Amr · HR. Bukhari", "Sufyan bin Abdullah ats-Tsaqafi · HR. Muslim",
+      "Jabir bin Abdullah · HR. Muslim", "Abu Malik al-Harits al-Asy'ari · HR. Muslim", "Abu Dzar al-Ghifari · HR. Muslim",
+      "Abu Dzar al-Ghifari · HR. Muslim", "Abu Hurairah · HR. Bukhari & Muslim", "An-Nawwas bin Sim'an & Wabishah bin Ma'bad",
+      "Al-Irbadh bin Sariyah · HR. Abu Dawud & Tirmidzi", "Mu'adz bin Jabal · HR. Tirmidzi", "Abu Tsa'labah al-Khusyani · HR. Daruquthni",
+      "Sahl bin Sa'ad as-Sa'idi · HR. Ibnu Majah", "Abu Sa'id al-Khudri · HR. Ibnu Majah & Daruquthni", "Abdullah bin Abbas · HR. Baihaqi",
+      "Abu Sa'id al-Khudri · HR. Muslim", "Abu Hurairah · HR. Muslim", "Abu Hurairah · HR. Muslim",
+      "Abdullah bin Abbas · HR. Bukhari & Muslim", "Abu Hurairah · HR. Bukhari", "Abdullah bin Abbas · HR. Ibnu Majah & Baihaqi",
+      "Abdullah bin Umar · HR. Bukhari", "Abdullah bin Amr bin al-'Ash · Kitab Al-Hujjah", "Anas bin Malik · HR. Tirmidzi"
+    ];
+
+    function haditsMap(d, max) {
+      var map = {};
+      for (var k = 1; k <= max; k++) map[k] = [];
+      ((d.hadits && d.hadits.entries) || []).forEach(function (e) {
+        collectRange(e.haditsKe || e.halDetail, max).forEach(function (n) { if (map[n]) map[n].push(e); });
+      });
+      Object.keys(map).forEach(function (k) { map[k].sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); });
+      return map;
+    }
+
+    function haditsDone(d, max) {
+      var set = {};
+      ((d.hadits && d.hadits.entries) || []).forEach(function (e) {
+        collectRange(e.haditsKe || e.halDetail, max).forEach(function (n) { set[n] = true; });
+      });
+      return set;
+    }
+
+    function avgNilai(entries) {
+      var vals = entries.map(function (e) { return e.nilai; })
+        .filter(function (n) { return n !== null && n !== undefined && isFinite(Number(n)); })
+        .map(Number);
+      if (!vals.length) return null;
+      return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    }
+
+    function monthly(entries) {
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      var FULL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      var latest = entries.reduce(function (m, e) { return Math.max(m, e.ts || 0); }, 0);
+      var end = latest ? new Date(latest) : new Date();
+      var buckets = [];
+      for (var i = 5; i >= 0; i--) {
+        var dt = new Date(end.getFullYear(), end.getMonth() - i, 1);
+        buckets.push({
+          key: dt.getFullYear() + "-" + dt.getMonth(),
+          label: MONTHS[dt.getMonth()] + (dt.getMonth() === 0 || i === 5 ? " " + String(dt.getFullYear()).slice(2) : ""),
+          fullLabel: FULL[dt.getMonth()] + " " + dt.getFullYear(),
+          ziyadah: 0, murojaah: 0, hadits: 0, ziyHal: 0, murHal: 0, hadJml: 0, items: []
+        });
+      }
+      var index = {};
+      buckets.forEach(function (b) { index[b.key] = b; });
+      entries.forEach(function (e) {
+        if (!e.ts) return;
+        var d = new Date(e.ts);
+        var b = index[d.getFullYear() + "-" + d.getMonth()];
+        if (!b) return;
+        b[e.kind] += 1;
+        b.items.push(e);
+        var jml = Number(e.jumlah) || 0;
+        if (e.kind === "ziyadah") b.ziyHal += jml;
+        else if (e.kind === "murojaah") b.murHal += jml;
+        else if (e.kind === "hadits") b.hadJml += jml;
+      });
+      return buckets;
+    }
+
+    var KIND_LABEL = { ziyadah: "Ziyadah", murojaah: "Murojaah", hadits: "Hadits" };
+    function entryTitle(e) {
+      if (e.kind === "hadits") {
+        var ke = clean(e.haditsKe);
+        return ke ? "Hadits ke-" + ke : (clean(e.surah) || "Hadits");
+      }
+      return clean(e.surah) || (clean(e.juz) ? "Juz " + clean(e.juz) : "Setoran Al-Qur'an");
+    }
+    function entryMeta(e) {
+      var parts = [];
+      if (e.kind === "hadits") parts.push(num(e.jumlah, 0) + " hadits");
+      else {
+        if (clean(e.juz)) parts.push("Juz " + clean(e.juz));
+        if (clean(e.halDetail)) parts.push(clean(e.halDetail));
+        parts.push(num(e.jumlah, 1) + " hal");
+      }
+      if (clean(e.muhafizh)) parts.push(clean(e.muhafizh));
+      return parts.join(", ");
+    }
+    function splitDate(text) {
+      var s = clean(text);
+      var m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+      if (!m) return { top: s || "-", bottom: "" };
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      return { top: (+m[1]) + " " + (MONTHS[+m[2] - 1] || m[2]), bottom: m[3].length === 2 ? "20" + m[3] : m[3] };
+    }
+
+    function activitySummaryHtml(entries, isActivePeriod) {
+      var latestTs = 0, now = new Date(), curY = now.getFullYear(), curM = now.getMonth(), monthCount = 0;
+      (entries || []).forEach(function (e) {
+        if (!e.ts) return;
+        if (e.ts > latestTs) latestTs = e.ts;
+        var dt = new Date(e.ts);
+        if (dt.getFullYear() === curY && dt.getMonth() === curM) monthCount++;
+      });
+      if (!latestTs) {
+        return '<p class="activity-note"><span class="activity-dot" aria-hidden="true"></span><span>Belum ada setoran tercatat pada periode ini</span></p>';
+      }
+      var todayStart = new Date(curY, curM, now.getDate()).getTime();
+      var lastDt = new Date(latestTs);
+      var lastStart = new Date(lastDt.getFullYear(), lastDt.getMonth(), lastDt.getDate()).getTime();
+      var daysAgo = Math.max(0, Math.round((todayStart - lastStart) / 86400000));
+      var lastText = daysAgo === 0 ? "Terakhir setor hari ini" : (daysAgo === 1 ? "Terakhir setor kemarin" : "Terakhir setor " + daysAgo + " hari lalu");
+      var tone = daysAgo <= 7 ? "is-ok" : (daysAgo <= 14 ? "is-warn" : "is-idle");
+      return '<p class="activity-note ' + tone + '"><span class="activity-dot" aria-hidden="true"></span><span>' +
+        esc(lastText + (isActivePeriod ? (" · " + num(monthCount, 0) + " setoran bulan ini") : "")) + '</span></p>';
+    }
+
+    function gradeDistributionHtml(entries) {
+      var presets = {
+        "mumtaz": { label: "Mumtaz", color: "var(--deep)", order: 1 },
+        "jayyid jiddan": { label: "Jayyid Jiddan", color: "var(--primary)", order: 2 },
+        "jayyid": { label: "Jayyid", color: "var(--gold)", order: 3 },
+        "maqbul": { label: "Maqbul", color: "#94a3b8", order: 4 },
+        "rasib": { label: "Rasib", color: "#c2410c", order: 5 }
+      };
+      var counts = {}, total = 0;
+      (entries || []).forEach(function (e) {
+        var raw = clean(e.grade);
+        if (!raw) return;
+        var key = raw.toLowerCase().replace(/\s+/g, " ");
+        var meta = presets[key] || { label: raw, color: "#64748b", order: 99 };
+        if (!counts[key]) counts[key] = { label: meta.label, color: meta.color, order: meta.order, count: 0 };
+        counts[key].count += 1;
+        total += 1;
+      });
+      if (!total) return "";
+      var list = Object.keys(counts).map(function (k) { return counts[k]; });
+      list.sort(function (a, b) { return a.order !== b.order ? a.order - b.order : b.count - a.count; });
+      return '<div class="grade-dist">' +
+        '<div class="grade-dist-head"><b>Sebaran grade</b><span>' + num(total, 0) + ' setoran</span></div>' +
+        '<div class="grade-bar">' + list.map(function (g) {
+          var pct = Math.round((g.count / total) * 100);
+          return '<span style="flex:' + g.count + ';background:' + g.color + '" title="' + esc(g.label + ": " + g.count + " (" + pct + "%)") + '"></span>';
+        }).join("") + '</div>' +
+        '<div class="grade-legend">' + list.map(function (g) {
+          var pct = Math.round((g.count / total) * 100);
+          return '<span><i style="background:' + g.color + '"></i>' + esc(g.label) + ' <b>' + num(g.count, 0) + '</b> (' + pct + '%)</span>';
+        }).join("") + '</div></div>';
+    }
+
+    function loadSantriFoto(sid) {
+      var img = $("#avatarImg"), ini = $("#avatarInit");
+      if (!img || !ini) return;
+      if (fotoMemCache[sid]) {
+        img.src = fotoMemCache[sid]; img.hidden = false; ini.hidden = true;
+        return;
+      }
+      callApi({ action: "santri_portal_foto_get", santriId: sid, token: "" })
+        .then(function (res) {
+          if (state.santriId !== sid || !res || !res.success || !res.dataUrl) return;
+          fotoMemCache[sid] = res.dataUrl;
+          var curImg = $("#avatarImg"), curIni = $("#avatarInit");
+          if (curImg && curIni) { curImg.src = res.dataUrl; curImg.hidden = false; curIni.hidden = true; }
+        }).catch(function () {});
+    }
+
+    /* ---------- Render Dashboard Rapor Santri ---------- */
+    function renderDashboard() {
+      var d = state.data;
+      if (!d) return;
+      var p = d.profile || {};
+      var z = d.ziyadah || {}, m = d.murojaah || {}, h = d.hadits || {};
+      var target = d.target || {};
+      var periode = d.periode || {};
+      var periodeLabel = periode.label || "Semua periode";
+      var entries = allEntries(d);
+      var jm = juzMap(d);
+      var juzTouched = Object.values(jm).filter(function (c) {
+        return (c.cakupan.ziyadah && c.cakupan.ziyadah.done > 0) ||
+          (c.cakupan.murojaah && c.cakupan.murojaah.done > 0) ||
+          c.ziyadah.length > 0 || c.murojaah.length > 0;
+      }).length;
+      var avg = avgNilai(entries);
+      var targetJuz = target.quranJuz || z.targetQuranJuz || 30;
+      var targetHadits = Math.min(60, Math.max(1, target.hadits || h.targetHadits || 42));
+      var hm = haditsMap(d, targetHadits);
+      var hCount = Object.keys(hm).filter(function (k) { return hm[k].length > 0; }).length;
+
+      var periodOptions = ['<option value="ALL">Semua periode</option>'].concat(
+        (d.periods || []).map(function (per) {
+          return '<option value="' + esc(per.id) + '">' + esc(per.label) + (per.aktif ? " (aktif)" : "") + "</option>";
+        })
+      ).join("");
+
+      var statusChip = p.active
+        ? '<span class="chip chip-ok"><span class="meta-prefix">Santri</span>Aktif</span>'
+        : '<span class="chip chip-warn"><span class="meta-prefix">Status:</span>' + esc(p.status || "Tidak aktif") + "</span>";
+      var muhafizhText = (p.muhafizh && p.muhafizh.length) ? p.muhafizh.join(", ") : "";
+      var isActivePeriod = !periode.id || periode.id === "ALL" || (d.periods || []).some(function (per) { return per.id === periode.id && per.aktif; });
+
+      var juzCells = "";
+      for (var j = 1; j <= 30; j++) {
+        var cell = jm[j];
+        var cls = cell.complete ? "mur"
+          : (cell.done > 0 || cell.murojaah.length > 0 ? "mur-progress"
+          : ((cell.cakupan.ziyadah && cell.cakupan.ziyadah.done > 0) || cell.ziyadah.length > 0 ? "ziy" : ""));
+        var label = "Juz " + j + ": murojaah " + num(cell.done, 1) + "/" + cell.total + " halaman, " + cell.status;
+        juzCells += '<button type="button" class="juz-cell ' + cls + '" data-juz="' + j + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><span>' + j + '</span></button>';
+      }
+
+      var hCells = "";
+      for (var k = 1; k <= targetHadits; k++) {
+        var hDone = hm[k] && hm[k].length > 0;
+        var hTitle = HADITS_ARBAIN[k - 1] || "";
+        var hLabel = "Hadits ke-" + k + (hTitle ? " (" + hTitle + ")" : "") + (hDone ? ": sudah disetorkan" : ": belum disetorkan");
+        hCells += '<button type="button" class="h-cell' + (hDone ? " on" : "") + '" data-hadits="' + k + '" aria-label="' + esc(hLabel) + '" title="' + esc(hLabel) + '">' + k + "</button>";
+      }
+
+      var months = monthly(entries);
+      var peak = months.reduce(function (mx, b) { return Math.max(mx, b.ziyadah + b.murojaah + b.hadits); }, 0) || 1;
+      var chart = months.map(function (b, idx) {
+        var total = b.ziyadah + b.murojaah + b.hadits;
+        var hPct = Math.round((total / peak) * 100);
+        function seg(v, c) { return v ? '<span class="' + c + '" style="flex:' + v + '"></span>' : ""; }
+        var tip = b.fullLabel + ": " + b.ziyadah + " ziyadah, " + b.murojaah + " murojaah, " + b.hadits + " hadits";
+        return '<button type="button" class="col" data-month-idx="' + idx + '" aria-label="' + esc(tip) + '" title="' + esc(tip) + '">' +
+          '<div class="col-total">' + total + '</div>' +
+          '<div class="stack" style="height:' + Math.max(hPct * 0.78, 2) + '%">' +
+          seg(b.ziyadah, "s-ziy") + seg(b.murojaah, "s-mur") + seg(b.hadits, "s-had") +
+          '</div><div class="col-label">' + esc(b.label) + '</div></button>';
+      }).join("");
+
+      function track(title, s, unit, big) {
+        var avgVal = avgNilai((s && s.entries) || []);
+        return '<div class="track">' +
+          '<h3>' + esc(title) + '</h3>' +
+          '<div class="num">' + big + '<small>' + esc(unit) + '</small></div>' +
+          '<dl>' +
+          '<dt>Setoran</dt><dd>' + num(s.jumlahSetoran, 0) + ' kali</dd>' +
+          '<dt>Rata-rata grade</dt><dd>' + esc(s.avgGrade || "-") + '</dd>' +
+          '<dt>Rata-rata nilai</dt><dd>' + (avgVal === null ? "-" : num(avgVal, 2)) + '</dd>' +
+          '<dt>Terakhir</dt><dd>' + esc(clean(s.latestDateText) || "Belum ada") + '</dd>' +
+          '</dl>' +
+          '<div class="bar"><span style="width:' + (s.coveragePct || 0) + '%"></span></div>' +
+          '<div class="bar-note">Capaian ' + esc(s.coverageLabel || "-") + '</div></div>';
+      }
+
+      var ranking = d.ranking || {};
+      function rankChip(scope, label, value, delta, title) {
+        if (d.rankingPending) return '<span class="chip rank-loading">' + label + '<span class="rank-skeleton" aria-hidden="true"></span></span>';
+        if (!Number.isInteger(value) || value <= 0) return '<span class="chip">' + label + ' —</span>';
+        return '<button type="button" class="chip chip-rank" data-rank-scope="' + scope + '" title="' + esc(title + rankDeltaNote(delta, ranking.snapshotDate)) + '">' +
+          label + ' #' + value + rankDeltaHtml(delta) + '</button>';
+      }
+
+      $("#dashboard").innerHTML =
+        '<section class="identity">' +
+          '<div>' +
+            syncStatusHtml() +
+            '<div class="profile-row">' +
+              '<div class="avatar" id="avatarBox">' +
+                '<img id="avatarImg" alt="Foto profil" hidden><span id="avatarInit">' + esc(initials(p.nama)) + '</span>' +
+              '</div>' +
+              '<div class="profile-info">' +
+                '<h1>' + esc(p.nama) + '</h1>' +
+                '<div id="portalRanks" class="chips profile-ranks" aria-live="polite">' +
+                  rankChip("global", "Global Rank", ranking.globalRank, ranking.globalDelta, "Seluruh santri") +
+                  rankChip("local", "Local Rank", ranking.localRank, ranking.localDelta, ranking.rombel ? "Rombel " + ranking.rombel : "Rombel") +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="chips">' +
+              '<span class="meta-group">' +
+                '<span class="chip"><span class="meta-prefix">Kelas</span>' + esc(p.kelas || "-") + '</span>' +
+                statusChip +
+              '</span>' +
+              '<button type="button" class="chip chip-id chip-rank" id="copyIdBtn" title="Tampilkan QR &amp; ID santri">' + esc(p.santriId) + '</button>' +
+            '</div>' +
+            activitySummaryHtml(entries, isActivePeriod) +
+          '</div>' +
+          '<div class="period-box">' +
+            '<label for="periodSelect">Periode</label>' +
+            '<select id="periodSelect">' + periodOptions + '</select>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel mushaf">' +
+          '<div class="mushaf-top">' +
+            '<div>' +
+              '<div class="juz-big">' + num(m.totalHalaman, 1) + '<small>halaman</small></div>' +
+              '<div class="juz-caption">Total murojaah santri pada ' + esc(periodeLabel.toLowerCase() === "semua periode" ? "seluruh periode" : "periode " + periodeLabel) + '. Ketuk juz untuk melihat rincian halaman.</div>' +
+            '</div>' +
+            '<div class="figs">' +
+              '<div class="fig"><b>' + juzTouched + '</b><span>juz disetorkan</span></div>' +
+              '<div class="fig"><b>' + num(entries.length, 0) + '</b><span>total setoran</span></div>' +
+              '<div class="fig"><b>' + (avg === null ? "-" : num(avg, 2)) + '</b><span>rata-rata nilai</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="juz-grid">' + juzCells + '</div>' +
+          '<div class="legend">' +
+            '<span><i class="l-mur"></i>Murojaah selesai</span>' +
+            '<span><i class="l-progress"></i>Murojaah sedang berjalan</span>' +
+            '<span><i class="l-ziy"></i>Hanya ziyadah</span>' +
+            '<span><i class="l-none"></i>Belum ada setoran</span>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel" style="margin-top:20px">' +
+          '<div class="panel-head"><div><h2 id="trackTitle">Rincian setoran</h2><p class="panel-sub">Dihitung dari setoran yang dicatat muhafizh.</p></div></div>' +
+          '<div class="tracks">' +
+            track("Ziyadah", z, "halaman", num(z.totalHalaman, 1)) +
+            track("Murojaah", m, "halaman", num(m.totalHalaman, 1)) +
+            track("Hadits Arbain", h, "hadits", num(h.totalHadits, 0)) +
+          '</div>' +
+          gradeDistributionHtml(entries) +
+        '</section>' +
+
+        '<div class="grid-2">' +
+          '<section class="panel">' +
+            '<div class="panel-head"><div><h2 id="chartTitle">Aktivitas enam bulan</h2><p class="panel-sub">Jumlah setoran per bulan.</p></div></div>' +
+            '<div class="chart">' + chart + '</div>' +
+            '<div class="chart-legend"><span><i class="s-ziy"></i>Ziyadah</span><span><i class="s-mur"></i>Murojaah</span><span><i class="s-had"></i>Hadits</span></div>' +
+          '</section>' +
+          '<section class="panel">' +
+            '<div class="panel-head"><div><h2 id="targetTitle">Target dan catatan</h2></div></div>' +
+            '<dl class="kv">' +
+              '<dt>Target Al-Qur\'an</dt><dd>' + num(targetJuz, 0) + ' juz</dd>' +
+              '<dt>Target hadits</dt><dd>' + num(targetHadits, 0) + ' hadits</dd>' +
+              (muhafizhText ? '<dt>Muhafizh kelas</dt><dd>' + esc(muhafizhText) + '</dd>' : "") +
+            '</dl>' +
+            (muhafizhText || entries.some(function (e) { return !!clean(e.muhafizh); })
+              ? '<div style="margin:-6px 0 16px"><button type="button" class="muhafizh-btn" id="muhafizhSummaryBtn">Lihat ringkasan per muhafizh</button></div>' : "") +
+            (clean(target.catatan)
+              ? '<p class="note">' + esc(target.catatan) + '</p>'
+              : '<p class="note-empty">Belum ada catatan dari muhafizh.</p>') +
+          '</section>' +
+        '</div>' +
+
+        '<section class="panel">' +
+          '<div class="panel-head"><div><h2 id="haditsTitle">Hadits yang sudah disetorkan</h2><p class="panel-sub">' + hCount + ' dari ' + targetHadits + ' hadits. Ketuk nomor hadits untuk melihat rincian.</p></div></div>' +
+          '<div class="hadits-grid">' + hCells + '</div>' +
+          '<div class="hadits-legend"><span><i class="hl-on"></i>Sudah disetorkan</span><span><i class="hl-off"></i>Belum ada setoran</span></div>' +
+        '</section>' +
+
+        '<section class="panel">' +
+          '<div class="panel-head">' +
+            '<div><h2 id="historyTitle">Riwayat setoran</h2></div>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="reportDataBtn">Lapor data kurang</button>' +
+          '</div>' +
+          '<div class="toolbar">' +
+            '<div class="seg" role="group">' +
+              segBtn("all", "Semua") + segBtn("ziyadah", "Ziyadah") + segBtn("murojaah", "Murojaah") + segBtn("hadits", "Hadits") +
+            '</div>' +
+            '<input class="search" id="historySearch" type="search" placeholder="Cari surah, juz, atau muhafizh" value="' + esc(state.query) + '">' +
+          '</div>' +
+          '<ul class="rows" id="historyList"></ul>' +
+          '<div class="more" id="moreWrap"></div>' +
+        '</section>' +
+
+        '<p class="foot">Data diperbarui ' + esc(d.generatedAt || "-") + (d.branding && d.branding.footerText ? "<br>" + esc(d.branding.footerText) : "") + '</p>';
+
+      $("#periodSelect").value = periode.id || "ALL";
+      state._entries = entries;
+      state._juz = jm;
+      state._hadits = hm;
+      state._months = months;
+      renderHistory();
+      bindDashboard();
+      loadSantriFoto(p.santriId);
+      applyDashboardI18n();
+    }
+
+    function segBtn(value, label) {
+      return '<button type="button" data-filter="' + value + '" aria-pressed="' + (state.filter === value) + '">' + label + "</button>";
+    }
+
+    function filteredEntries() {
+      var q = state.query.trim().toLowerCase();
+      return (state._entries || []).filter(function (e) {
+        if (state.filter !== "all" && e.kind !== state.filter) return false;
+        if (!q) return true;
+        return [entryTitle(e), e.juz, e.halDetail, e.muhafizh, e.tanggal, e.grade, KIND_LABEL[e.kind]]
+          .join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    function renderHistory() {
+      var list = filteredEntries();
+      var visible = list.slice(0, state.shown);
+      var ul = $("#historyList");
+      if (!ul) return;
+
+      if (!list.length) {
+        ul.innerHTML = '<li class="empty">' + (state.query ? "Tidak ada setoran yang cocok dengan pencarian ini." : "Belum ada setoran pada periode ini.") + '</li>';
+      } else {
+        ul.innerHTML = visible.map(function (e, i) {
+          var dt = splitDate(e.tanggal);
+          return '<li class="row" tabindex="0" role="button" data-idx="' + i + '">' +
+            '<div class="row-date"><b>' + esc(dt.top) + '</b>' + esc(dt.bottom) + '</div>' +
+            '<div class="row-main">' +
+              '<div class="row-title"><span class="kind k-' + e.kind + '" aria-hidden="true"></span>' + esc(entryTitle(e)) + '</div>' +
+              '<div class="row-meta">' + esc(KIND_LABEL[e.kind]) + ', ' + esc(entryMeta(e)) + '</div>' +
+            '</div>' +
+            '<span class="grade">' + esc(clean(e.grade) || "-") + '</span></li>';
+        }).join("");
+      }
+
+      var more = $("#moreWrap");
+      if (list.length > state.shown) {
+        more.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="moreBtn">Tampilkan ' +
+          Math.min(CONFIG.PAGE_SIZE, list.length - state.shown) + ' lagi (' + (list.length - state.shown) + ' tersisa)</button>';
+        $("#moreBtn").onclick = function () { state.shown += CONFIG.PAGE_SIZE; renderHistory(); };
+      } else {
+        more.innerHTML = "";
+      }
+
+      $$(".row", ul).forEach(function (row) {
+        var open = function () { showEntry(visible[+row.getAttribute("data-idx")]); };
+        row.addEventListener("click", open);
+        row.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+      });
+    }
+
+    /* ---------- Modals Detail ---------- */
+    function showEntry(e) {
+      if (!e) return;
+      var rows = [["Jenis", KIND_LABEL[e.kind]], ["Tanggal", clean(e.tanggal) || "-"]];
+      if (e.kind === "hadits") {
+        rows.push(["Hadits ke", clean(e.haditsKe) || "-"]);
+        rows.push(["Jumlah", num(e.jumlah, 0) + " hadits"]);
+      } else {
+        rows.push(["Surah", clean(e.surah) || "-"]);
+        rows.push(["Juz", clean(e.juz) || "-"]);
+        if (clean(e.halDetail)) rows.push(["Halaman / ayat", clean(e.halDetail)]);
+        rows.push(["Jumlah", num(e.jumlah, 1) + " halaman"]);
+      }
+      rows.push(["Grade", clean(e.grade) || "-"]);
+      rows.push(["Nilai", e.nilai === null || e.nilai === undefined ? "-" : num(e.nilai, 2)]);
+      rows.push(["Muhafizh", clean(e.muhafizh) || "-"]);
+
+      Swal.fire({
+        title: entryTitle(e),
+        html: '<table class="detail-table">' + rows.map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>",
+        confirmButtonText: isEn() ? "Close" : "Tutup"
+      });
+    }
+
+    function showJuz(j) {
+      var cell = state._juz && state._juz[j];
+      if (!cell) return;
+      var m = cell.cakupan && cell.cakupan.murojaah;
+      var items = cell.ziyadah.map(function (e) { return Object.assign({}, e, { kind: "ziyadah" }); })
+        .concat(cell.murojaah.map(function (e) { return Object.assign({}, e, { kind: "murojaah" }); }))
+        .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+
+      var missingHtml = "";
+      if (!cell.complete && m) {
+        var rangeParts = [];
+        if (m.kosong) rangeParts.push("Hal. " + esc(m.kosong));
+        if (m.separuh) rangeParts.push("Sisa 0,5 hal: " + esc(m.separuh));
+        var gridHtml = "";
+        if (cell.done > 0 && m.pages && m.pages.length) {
+          gridHtml = '<div class="juz-page-grid">' + m.pages.map(function (pg) {
+            return '<span class="juz-page-cell ' + (pg.bobot === 1 ? "done" : "miss") + '">' + pg.num + '</span>';
+          }).join("") + '</div><div class="juz-page-legend"><span><i class="p-done"></i>Sudah</span><span><i class="p-miss"></i>Belum disetor</span></div>';
+        }
+        if (rangeParts.length) {
+          missingHtml = '<div class="juz-missing-box"><div class="juz-missing-title">Halaman yang belum disetorkan</div><div class="juz-missing-range">' + rangeParts.join("<br>") + '</div>' + gridHtml + '</div>';
+        }
+      }
+
+      var listHtml = items.length
+        ? '<ul class="juz-list" id="juzHistoryList">' + items.map(function (e) {
+            return '<li><b>' + esc(entryTitle(e)) + '<br><small>' + esc(clean(e.halDetail) || "—") + '</small></b><span>' +
+              esc(KIND_LABEL[e.kind]) + ', ' + esc(clean(e.tanggal) || "—") + ', grade ' + esc(clean(e.grade) || "—") + '</span></li>';
+          }).join("") + '</ul>' + (items.length > 1 ? '<button type="button" class="juz-more-btn" id="juzMoreBtn">Tampilkan semua riwayat (' + (items.length - 1) + ' lainnya)</button>' : "")
+        : '<p>Belum ada setoran pada periode ini.</p>';
+
+      Swal.fire({
+        title: "Juz " + j,
+        showCloseButton: true,
+        html: '<div style="font-size:32px;font-weight:800;color:var(--deep)">' + num(cell.done, 1) + '/' + cell.total + ' <span style="font-size:16px">halaman</span></div>' +
+          '<p style="margin:8px 0;font-weight:700;color:var(--deep)">' + esc(cell.status) + '</p>' +
+          '<p style="margin:0">Sisa ' + num(Math.max(0, cell.total - cell.done), 1) + ' halaman</p>' +
+          missingHtml +
+          '<p style="margin:12px 0">' + cell.ziyadah.length + ' setoran ziyadah dan ' + cell.murojaah.length + ' murojaah.</p>' + listHtml,
+        confirmButtonText: "Tutup",
+        showDenyButton: true,
+        denyButtonText: "Laporkan",
+        reverseButtons: true,
+        customClass: { denyButton: "swal-btn-report" },
+        didOpen: function () {
+          var btn = $("#juzMoreBtn"), list = $("#juzHistoryList");
+          if (btn && list) {
+            btn.addEventListener("click", function () {
+              var exp = list.classList.toggle("is-expanded");
+              btn.textContent = exp ? "Tampilkan lebih sedikit" : "Tampilkan semua riwayat (" + (items.length - 1) + " lainnya)";
+            });
+          }
+        }
+      }).then(function (r) { if (r.isDenied) openReportModal("Setoran Murojaah belum masuk", "Juz " + j); });
+    }
+
+    function showHadits(k) {
+      var items = (state._hadits && state._hadits[k]) || [];
+      var judul = HADITS_ARBAIN[k - 1] || "", perawi = HADITS_PERAWI[k - 1] || "";
+      var bodyHtml = !items.length
+        ? '<p style="margin:12px 0 0">Belum ada setoran hadits ini pada periode ini.</p>'
+        : '<ul class="juz-list" style="margin-top:12px">' + items.map(function (e) {
+            return '<li><b>' + esc(clean(e.tanggal) || "—") + '<br><small>' + esc(clean(e.muhafizh) || "—") + '</small></b><span>Grade ' + esc(clean(e.grade) || "—") + (e.nilai != null ? " · Nilai " + num(e.nilai, 2) : "") + '</span></li>';
+          }).join("") + '</ul>';
+
+      Swal.fire({
+        title: "Hadits ke-" + k,
+        showCloseButton: true,
+        html: (judul ? '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:var(--deep)">' + esc(judul) + '</p>' : "") +
+          (perawi ? '<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">' + esc(perawi) + '</p>' : "") +
+          '<p style="margin:0;font-size:13px;font-weight:600;color:' + (items.length ? "var(--primary)" : "var(--muted)") + '">' + (items.length ? "Sudah disetorkan (" + items.length + "x)" : "Belum disetorkan") + '</p>' + bodyHtml,
+        confirmButtonText: "Tutup",
+        showDenyButton: true,
+        denyButtonText: "Laporkan",
+        reverseButtons: true,
+        customClass: { denyButton: "swal-btn-report" }
+      }).then(function (r) { if (r.isDenied) openReportModal("Setoran Hadits belum masuk", "Hadits ke-" + k + (judul ? " (" + judul + ")" : "")); });
+    }
+
+    function showRankNeighbors(scope) {
+      var r = (state.data && state.data.ranking) || {};
+      var isLocal = scope === "local";
+      var shortList = isLocal ? (r.localNeighbors || []) : (r.globalNeighbors || []);
+      if (!shortList.length) return;
+      var sid = state.santriId;
+      var cacheKey = sid + ":" + (isLocal ? "local" : "global");
+      function rows(list) {
+        return list.map(function (it) {
+          return '<li class="' + (it.isSelf ? "is-self" : "") + '"><span class="rank-num">#' + esc(it.rank) + '</span>' +
+            '<span class="rank-name">' + esc(it.nama) + (it.isSelf ? " (Santri ini)" : "") + (it.kelas ? "<small>Kelas " + esc(it.kelas) + "</small>" : "") + '</span></li>';
+        }).join("");
+      }
+
+      Swal.fire({
+        title: isLocal ? ("Local Rank" + (r.rombel ? " · " + r.rombel : "")) : "Global Rank",
+        showCloseButton: true,
+        confirmButtonText: "Tutup",
+        width: 440,
+        html: '<p id="rankCountNote" class="rank-count-note">Menampilkan sekitar peringkat santri.</p>' +
+          '<ul id="rankListBox" class="rank-list">' + rows(shortList) + '</ul>' +
+          '<button type="button" id="rankMoreBtn" class="rank-more-btn">Tampilkan semua santri</button>',
+        didOpen: function (popup) {
+          var listBox = popup.querySelector("#rankListBox");
+          var noteEl = popup.querySelector("#rankCountNote");
+          var btn = popup.querySelector("#rankMoreBtn");
+          var expanded = false;
+          function applyExp(allItems) {
+            expanded = true;
+            listBox.innerHTML = rows(allItems);
+            listBox.classList.add("is-expanded");
+            noteEl.textContent = "Menampilkan semua " + allItems.length + " santri";
+            btn.textContent = "Tampilkan ringkas";
+            btn.disabled = false;
+          }
+          btn.addEventListener("click", function () {
+            if (expanded) {
+              expanded = false;
+              listBox.innerHTML = rows(shortList);
+              listBox.classList.remove("is-expanded");
+              noteEl.textContent = "Menampilkan sekitar peringkat santri.";
+              btn.textContent = "Tampilkan semua santri";
+              return;
+            }
+            if (rankAllCache[cacheKey]) { applyExp(rankAllCache[cacheKey]); return; }
+            btn.disabled = true;
+            btn.textContent = "Memuat...";
+            callApi({ action: "santri_portal_rank_all", santriId: sid, scope: isLocal ? "local" : "global", token: "" })
+              .then(function (res) {
+                if (!res || !res.success || !Array.isArray(res.items)) throw new Error("Gagal memuat data.");
+                rankAllCache[cacheKey] = res.items;
+                applyExp(res.items);
+              })
+              .catch(function (err) {
+                btn.disabled = false;
+                btn.textContent = "Tampilkan semua santri";
+                noteEl.textContent = err.message || "Gagal memuat.";
+              });
+          });
+        }
+      });
+    }
+
+    function showMuhafizhSummary() {
+      var entries = state._entries || [];
+      var periodeLabel = (state.data && state.data.periode && state.data.periode.label) || "Semua periode";
+      var byMuh = {};
+      entries.forEach(function (e) {
+        var nama = clean(e.muhafizh) || "Belum tercatat";
+        if (!byMuh[nama]) byMuh[nama] = { nama: nama, total: 0, ziyadah: 0, murojaah: 0, hadits: 0, sum: 0, cnt: 0, lastTs: 0, lastDate: "" };
+        var r = byMuh[nama];
+        r.total += 1;
+        if (e.kind === "ziyadah") r.ziyadah += 1;
+        else if (e.kind === "murojaah") r.murojaah += 1;
+        else if (e.kind === "hadits") r.hadits += 1;
+        if (e.nilai != null && isFinite(Number(e.nilai))) { r.sum += Number(e.nilai); r.cnt += 1; }
+        if ((e.ts || 0) >= r.lastTs && clean(e.tanggal)) { r.lastTs = e.ts || 0; r.lastDate = clean(e.tanggal); }
+      });
+      var list = Object.keys(byMuh).map(function (k) { return byMuh[k]; }).sort(function (a, b) { return b.total - a.total; });
+      var html = !list.length ? '<p>Belum ada setoran tercatat.</p>' : '<ul class="muh-list">' + list.map(function (r) {
+        var parts = [];
+        if (r.ziyadah) parts.push("Ziyadah " + r.ziyadah);
+        if (r.murojaah) parts.push("Murojaah " + r.murojaah);
+        if (r.hadits) parts.push("Hadits " + r.hadits);
+        return '<li><div><div class="muh-name">' + esc(r.nama) + '</div><span class="muh-sub">' + esc(parts.join(" · ")) + (r.lastDate ? " · Terakhir " + esc(r.lastDate) : "") + '</span></div>' +
+          '<div class="muh-stat"><b>' + num(r.total, 0) + 'x setor</b><span>' + (r.cnt ? "Rata-rata " + num(r.sum / r.cnt, 2) : "Nilai —") + '</span></div></li>';
+      }).join("") + '</ul>';
+
+      Swal.fire({ title: "Ringkasan per Muhafizh", showCloseButton: true, confirmButtonText: "Tutup", width: 440, html: '<p style="margin:0;font-size:13px">Periode: <b>' + esc(periodeLabel) + '</b></p>' + html });
+    }
+
+    function showMonthDetail(idx) {
+      var b = state._months && state._months[idx];
+      if (!b) return;
+      var total = b.ziyadah + b.murojaah + b.hadits;
+      var avg = avgNilai(b.items);
+      Swal.fire({
+        title: b.fullLabel,
+        showCloseButton: true,
+        confirmButtonText: "Tutup",
+        width: 390,
+        html: !total ? '<p>Belum ada setoran pada bulan ini.</p>' :
+          '<table class="detail-table"><tr><th>Total setoran</th><td>' + num(total, 0) + ' kali</td></tr>' +
+          '<tr><th>Ziyadah</th><td>' + num(b.ziyadah, 0) + 'x (' + num(b.ziyHal, 1) + ' hal)</td></tr>' +
+          '<tr><th>Murojaah</th><td>' + num(b.murojaah, 0) + 'x (' + num(b.murHal, 1) + ' hal)</td></tr>' +
+          '<tr><th>Hadits Arbain</th><td>' + num(b.hadits, 0) + 'x (' + num(b.hadJml, 0) + ' hadits)</td></tr>' +
+          '<tr><th>Rata-rata nilai</th><td>' + (avg === null ? "-" : num(avg, 2)) + '</td></tr></table>'
+      });
+    }
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          Toast.fire({ icon: "success", title: okMsg });
+        }, function () { fallbackCopy(text, okMsg); });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); Toast.fire({ icon: "success", title: okMsg }); } catch (e) {}
+      ta.remove();
+    }
+
+    function loadQrLib() {
+      return new Promise(function (ok, fail) {
+        if (typeof window.qrcode === "function") return ok();
+        var s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+        s.onload = ok;
+        s.onerror = function () { fail(new Error("Gagal memuat generator QR.")); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function showSantriQrModal() {
+      var id = state.santriId;
+      if (!id) return;
+      var p = (state.data && state.data.profile) || {};
+      var santriPortalUrl = location.origin + "/?id=" + encodeURIComponent(id);
+      Swal.fire({
+        title: "ID & QR Portal Santri",
+        showCloseButton: true,
+        confirmButtonText: "Tutup",
+        width: 370,
+        html: '<p style="margin:0 0 6px;font-weight:700;color:var(--deep)">' + esc(p.nama || "") + '</p>' +
+          '<div class="qr-box" id="qrLoginBox">Membuat QR...</div>' +
+          '<p class="qr-id-code">' + esc(id) + '</p>' +
+          '<div class="qr-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="qrCopyIdBtn">Salin ID</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="qrCopyUrlBtn">Salin tautan santri</button>' +
+          '</div>',
+        didOpen: function () {
+          var box = $("#qrLoginBox");
+          $("#qrCopyIdBtn").addEventListener("click", function () { copyTextSafe(id, "ID santri disalin"); });
+          $("#qrCopyUrlBtn").addEventListener("click", function () { copyTextSafe(santriPortalUrl, "Tautan portal santri disalin"); });
+          loadQrLib().then(function () {
+            var qr = window.qrcode(0, "M");
+            qr.addData(santriPortalUrl);
+            qr.make();
+            if (box) box.innerHTML = '<img src="' + qr.createDataURL(8, 2) + '" alt="QR Santri">';
+          }).catch(function () { if (box) box.textContent = "QR gagal dimuat."; });
+        }
+      });
+    }
+
+    function openReportModal(defaultKategori, defaultKonteks) {
+      if (!state.data || !state.santriId) return;
+      var periodeLabel = (state.data.periode && state.data.periode.label) || "Semua periode";
+      var opsi = [
+        "Setoran Murojaah belum masuk", "Setoran Ziyadah belum masuk", "Setoran Hadits belum masuk",
+        "Halaman / nilai keliru", "Biodata / kelas keliru", "Lainnya"
+      ];
+      Swal.fire({
+        title: "Lapor Data Kurang / Keliru",
+        showCloseButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Kirim laporan",
+        cancelButtonText: "Batal",
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        width: 460,
+        html: '<div class="report-form">' +
+          '<div><label for="repKategori">Kategori</label><select id="repKategori">' +
+            opsi.map(function (o) { return '<option value="' + esc(o) + '"' + (o === defaultKategori ? " selected" : "") + '>' + esc(o) + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div><label for="repKonteks">Bagian / tanggal terkait (opsional)</label><input id="repKonteks" type="text" maxlength="120" value="' + esc(defaultKonteks || "") + '"></div>' +
+          '<div><label for="repKeterangan">Keterangan</label><textarea id="repKeterangan" maxlength="500" placeholder="Jelaskan data yang kurang atau keliru..."></textarea></div>' +
+          '<div class="report-row-2">' +
+            '<div><label for="repPelapor">Pelapor</label><select id="repPelapor"><option value="Muhafizh" selected>Muhafizh</option><option value="Santri">Santri</option></select></div>' +
+            '<div><label for="repKontak">No. WA (opsional)</label><input id="repKontak" type="tel" maxlength="40" placeholder="08xxxxxxxxxx"></div>' +
+          '</div></div>',
+        preConfirm: function () {
+          var ket = $("#repKeterangan").value.trim();
+          if (ket.length < 5) { Swal.showValidationMessage("Mohon tulis keterangan minimal 5 karakter."); return false; }
+          var u = (state.session && state.session.user) || {};
+          return callApi({
+            action: "santri_portal_report",
+            santriId: state.santriId,
+            periode: periodeLabel,
+            kategori: $("#repKategori").value,
+            konteks: $("#repKonteks").value.trim(),
+            keterangan: ket + (u.nama ? " (Pelapor: " + u.nama + ")" : ""),
+            pelapor: $("#repPelapor").value,
+            kontak: $("#repKontak").value.trim(),
+            token: ""
+          }).then(function (res) {
+            if (!res || !res.success) { Swal.showValidationMessage((res && res.message) || "Laporan gagal dikirim."); return false; }
+            return res;
+          }).catch(function (err) { Swal.showValidationMessage(err.message || "Koneksi bermasalah."); return false; });
+        }
+      }).then(function (r) { if (r.isConfirmed && r.value) Toast.fire({ icon: "success", title: "Laporan terkirim ke Telegram admin" }); });
+    }
+
+    function bindDashboard() {
+      $("#periodSelect").addEventListener("change", function (ev) {
+        state.periodeId = ev.target.value;
+        loadSantriRapor(state.santriId, { periodeId: ev.target.value });
+      });
+      $$(".seg button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.filter = btn.getAttribute("data-filter");
+          state.shown = CONFIG.PAGE_SIZE;
+          $$(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderHistory();
+        });
+      });
+      var timer = null;
+      $("#historySearch").addEventListener("input", function (ev) {
+        clearTimeout(timer);
+        timer = setTimeout(function () { state.query = ev.target.value; state.shown = CONFIG.PAGE_SIZE; renderHistory(); }, 180);
+      });
+      var rankBox = $("#portalRanks");
+      if (rankBox) {
+        rankBox.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-rank-scope]");
+          if (btn) showRankNeighbors(btn.getAttribute("data-rank-scope"));
+        });
+      }
+      var repBtn = $("#reportDataBtn");
+      if (repBtn) repBtn.addEventListener("click", function () { openReportModal("", ""); });
+      var muhBtn = $("#muhafizhSummaryBtn");
+      if (muhBtn) muhBtn.addEventListener("click", showMuhafizhSummary);
+      $$(".juz-cell").forEach(function (c) { c.addEventListener("click", function () { showJuz(+c.getAttribute("data-juz")); }); });
+      $$(".h-cell").forEach(function (c) { c.addEventListener("click", function () { showHadits(+c.getAttribute("data-hadits")); }); });
+      $$(".chart .col").forEach(function (c) { c.addEventListener("click", function () { showMonthDetail(+c.getAttribute("data-month-idx")); }); });
+      $("#copyIdBtn").addEventListener("click", showSantriQrModal);
+    }
+
+    /* ---------- Cetak Rapor A4 ---------- */
+    function renderPrintReport() {
+      var box = $("#printReport"), d = state.data;
+      if (!box || !d) return;
+      var p = d.profile || {}, b = d.branding || {};
+      var z = d.ziyadah || {}, m = d.murojaah || {}, h = d.hadits || {};
+      var jm = state._juz || juzMap(d), allList = state._entries || allEntries(d), list = filteredEntries();
+      var avg = avgNilai(allList);
+      var targetJuz = (d.target && d.target.quranJuz) || z.targetQuranJuz || 30;
+      var targetHadits = Math.min(60, Math.max(1, (d.target && d.target.hadits) || h.targetHadits || 42));
+      var hSet = haditsDone(d, targetHadits), hCount = Object.keys(hSet).length, hCells = "";
+      for (var k = 1; k <= targetHadits; k++) hCells += '<div class="pr-had' + (hSet[k] ? " on" : "") + '">' + k + "</div>";
+      var muhafizhText = (p.muhafizh && p.muhafizh.length) ? p.muhafizh.join(", ") : "-";
+      var fotoUrl = fotoMemCache[p.santriId] || "";
+      var rank = d.ranking || {}, rankParts = [];
+      if (Number.isInteger(rank.globalRank) && rank.globalRank > 0) rankParts.push("Global #" + rank.globalRank);
+      if (Number.isInteger(rank.localRank) && rank.localRank > 0) rankParts.push("Lokal #" + rank.localRank);
+
+      var juzDoneCount = 0, juzProgList = [], juzCells = "";
+      for (var j = 1; j <= 30; j++) {
+        var c = jm[j];
+        var cls = c.complete ? "mur" : (c.done > 0 || c.murojaah.length > 0 ? "prog" : ((c.cakupan.ziyadah && c.cakupan.ziyadah.done > 0) || c.ziyadah.length > 0 ? "ziy" : ""));
+        if (c.complete) juzDoneCount++;
+        else if ((c.done > 0 || c.murojaah.length > 0) && c.cakupan.murojaah && (c.cakupan.murojaah.kosong || c.cakupan.murojaah.separuh)) {
+          var sParts = [];
+          if (c.cakupan.murojaah.kosong) sParts.push("Hal. " + c.cakupan.murojaah.kosong);
+          if (c.cakupan.murojaah.separuh) sParts.push("Sisa 0,5 hal: " + c.cakupan.murojaah.separuh);
+          juzProgList.push("<b>Juz " + j + "</b> (" + num(c.done, 1) + "/" + c.total + " hal) — Belum: " + esc(sParts.join(", ")));
+        }
+        juzCells += '<div class="pr-juz ' + cls + '">' + j + "</div>";
+      }
+
+      function card(title, val, unit, s) {
+        var avgVal = avgNilai((s && s.entries) || []);
+        return '<div class="pr-card"><div class="pr-card-t">' + esc(title) + '</div><div class="pr-card-num">' + val + '<small>' + esc(unit) + '</small></div>' +
+          '<div class="pr-card-meta">Setoran: <b>' + num(s.jumlahSetoran, 0) + 'x</b> · Grade: <b>' + esc(s.avgGrade || "-") + '</b> · Nilai: <b>' + (avgVal === null ? "-" : num(avgVal, 2)) + '</b><br>Capaian: ' + esc(s.coverageLabel || "-") + '<br>Terakhir: ' + esc(clean(s.latestDateText) || "Belum ada") + '</div></div>';
+      }
+
+      var rowsHtml = list.length ? list.map(function (e, idx) {
+        var det = e.kind === "hadits" ? ("Hadits ke-" + (clean(e.haditsKe) || "-")) : (clean(e.halDetail) || "-");
+        var jml = e.kind === "hadits" ? (num(e.jumlah, 0) + " hadits") : (num(e.jumlah, 1) + " hal");
+        return '<tr><td class="c">' + (idx + 1) + '</td><td class="c">' + esc(clean(e.tanggal) || "-") + '</td><td class="c">' + esc(KIND_LABEL[e.kind] || "-") + '</td><td>' + esc(entryTitle(e)) + '</td><td class="c">' + esc(e.kind === "hadits" ? "-" : (clean(e.juz) || "-")) + '</td><td>' + esc(det) + '</td><td class="c">' + esc(jml) + '</td><td class="c">' + esc(clean(e.grade) || "-") + '</td><td>' + esc(clean(e.muhafizh) || "-") + '</td></tr>';
+      }).join("") : '<tr><td colspan="9" class="c" style="color:#6b7280;padding:10px">Belum ada riwayat setoran.</td></tr>';
+
+      box.innerHTML =
+        '<div class="pr-kop"><div class="pr-brand">' + (b.logoUrl ? '<img class="pr-logo" src="' + esc(b.logoUrl) + '" alt="">' : "") +
+          '<div><div class="pr-app">' + esc(b.appName || "SIM Al-Qur'an IBS") + '</div>' + (b.institutionName ? '<div class="pr-inst">' + esc(b.institutionName) + '</div>' : "") + '</div></div>' +
+          '<div class="pr-doc"><div class="pr-doc-title">Laporan Hafalan Santri</div><div class="pr-doc-sub">Periode: ' + esc(d.periode && d.periode.label ? d.periode.label : "Semua periode") + '</div></div></div>' +
+        '<div class="pr-id">' + (fotoUrl ? '<img class="pr-photo" src="' + esc(fotoUrl) + '" alt="">' : "") +
+          '<div class="pr-id-grid"><div class="pr-kv"><span>Nama Santri</span><b>' + esc(p.nama || "-") + '</b></div>' +
+          '<div class="pr-kv"><span>ID Santri</span><b>' + esc(p.santriId || "-") + '</b></div>' +
+          '<div class="pr-kv"><span>Kelas / Status</span><b>' + esc(p.kelas || "-") + ' · ' + esc(p.active ? "Aktif" : (p.status || "Nonaktif")) + '</b></div>' +
+          '<div class="pr-kv"><span>Muhafizh Kelas</span><b>' + esc(muhafizhText) + '</b></div>' +
+          '<div class="pr-kv"><span>Total Setoran / Nilai</span><b>' + num(allList.length, 0) + ' setoran · ' + (avg === null ? "-" : num(avg, 2)) + '</b></div>' +
+          '<div class="pr-kv"><span>Peringkat</span><b>' + esc(rankParts.length ? rankParts.join(" · ") : "-") + '</b></div></div></div>' +
+        '<div class="pr-sec"><h3 class="pr-h">Ringkasan Capaian</h3><div class="pr-tracks">' + card("Ziyadah", num(z.totalHalaman, 1), "halaman", z) + card("Murojaah", num(m.totalHalaman, 1), "halaman", m) + card("Hadits Arbain", num(h.totalHadits, 0), "hadits", h) + '</div></div>' +
+        '<div class="pr-sec"><h3 class="pr-h">Peta Progres 30 Juz (' + juzDoneCount + '/30 Juz Selesai)</h3><div class="pr-juz-grid">' + juzCells + '</div>' +
+          '<div class="pr-leg"><span><i class="l-mur"></i>Murojaah selesai</span><span><i class="l-prog"></i>Sedang berjalan</span><span><i class="l-ziy"></i>Hanya ziyadah</span><span><i></i>Belum ada</span></div>' +
+          (juzProgList.length ? '<div class="pr-rem">' + juzProgList.join("<br>") + '</div>' : "") + '</div>' +
+        '<div class="pr-sec"><h3 class="pr-h">Peta Progres Hadits (' + hCount + '/' + num(targetHadits, 0) + ')</h3><div class="pr-had-grid">' + hCells + '</div></div>' +
+        '<div class="pr-sec pr-two"><div><h3 class="pr-h">Target</h3><div class="pr-card-meta">Target Al-Qur\'an: <b>' + num(targetJuz, 0) + ' juz</b><br>Target Hadits: <b>' + hCount + ' / ' + num(targetHadits, 0) + ' hadits</b></div></div>' +
+          '<div><h3 class="pr-h">Catatan Muhafizh</h3>' + (clean(d.target && d.target.catatan) ? '<p class="pr-note">' + esc(d.target.catatan) + '</p>' : '<p class="pr-muted">Belum ada catatan.</p>') + '</div></div>' +
+        '<div class="pr-sec-open"><h3 class="pr-h">Riwayat Setoran (' + num(list.length, 0) + ' data)</h3>' +
+          '<table class="pr-table"><thead><tr><th class="c">No</th><th class="c">Tanggal</th><th class="c">Jenis</th><th>Surah / Hadits</th><th class="c">Juz</th><th>Halaman</th><th class="c">Jumlah</th><th class="c">Grade</th><th>Muhafizh</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+        '<div class="pr-foot"><span>' + esc(b.footerText || b.appName || "Portal Muhafizh") + '</span><span>Data diperbarui: ' + esc(d.generatedAt || "-") + '</span></div>';
+
+      document.body.classList.add("can-print");
+    }
+
+    /* ---------- I18n Ringkas ---------- */
+    function applyStaticI18n() {
+      var en = isEn();
+      document.documentElement.setAttribute("lang", en ? "en" : "id");
+      $("#refreshBtn .label").textContent = en ? "Refresh" : "Muat ulang";
+      $("#printBtn .label").textContent = en ? "Print" : "Cetak";
+      $("#themeLabel").textContent = en ? "Dark mode" : "Mode gelap";
+      $("#langLabel").textContent = en ? "Language: EN" : "Bahasa: ID";
+      $("#logoutBtn span").textContent = en ? "Sign out" : "Keluar";
+      $("#lblKelas").textContent = en ? "Class" : "Kelas";
+      $("#lblSantri").textContent = en ? "Student" : "Santri";
+    }
+    function applyDashboardI18n() {
+      if (!isEn()) return;
+      var dash = $("#dashboard");
+      if (!dash) return;
+      var set = function (s, t) { var el = $(s, dash); if (el) el.textContent = t; };
+      set(".period-box label", "Period");
+      set("#trackTitle", "Submission Breakdown");
+      set("#chartTitle", "Six-Month Activity");
+      set("#targetTitle", "Targets & Notes");
+      set("#haditsTitle", "Submitted Hadiths");
+      set("#historyTitle", "Submission History");
+      set("#reportDataBtn", "Report missing data");
+    }
+
+    /* ---------- Event Login (Sama dengan Forum Murojaah) ---------- */
+    $("#togglePw").addEventListener("click", function () {
+      var pass = $("#lPass");
+      var show = pass.type === "password";
+      pass.type = show ? "text" : "password";
+      this.textContent = show ? "Sembunyikan" : "Lihat";
+      this.setAttribute("aria-pressed", String(show));
+    });
+
+    $("#loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var u = $("#lUser").value.trim();
+      var p = $("#lPass").value;
+      var errEl = $("#loginError");
+      if (!u || !p) {
+        errEl.textContent = "Isi username dan password.";
+        errEl.hidden = false;
+        return;
+      }
+      errEl.hidden = true;
+      var btn = $("#loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa…";
+
+      callApi({ action: "muhafizh_portal_login", username: u, password: p, deviceInfo: deviceInfo(), token: "" })
+        .then(function (res) {
+          if (!res || !res.success) {
+            throw new PortalError("LOGIN", (res && res.message) || "Username atau password salah.");
+          }
+          state.session = { token: res.token, expiresAt: res.expiresAt, user: res.user };
+          store.set(KEY.session, state.session);
+          store.set(KEY.lastUser, u);
+          if (res.branding) applyBranding(res.branding);
+          state.classes = Array.isArray(res.classes) ? res.classes : [];
+          state.santriList = Array.isArray(res.santriList) ? res.santriList : [];
+
+          showApp();
+          renderUserBar();
+          populateTaskbarSelectors();
+          Toast.fire({ icon: "success", title: "Assalamu'alaikum, " + (res.user.nama || u) });
+        })
+        .catch(function (err) {
+          errEl.textContent = (err && err.message) || "Gagal masuk. Coba lagi.";
+          errEl.hidden = false;
+          $("#lPass").select();
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = "Masuk";
+        });
+    });
+
+    /* ---------- Event Taskbar & Global ---------- */
+    $("#kelasSelect").addEventListener("change", function (ev) {
+      state.selectedKelas = ev.target.value;
+      populateSantriOptions("");
+    });
+
+    $("#santriSelect").addEventListener("change", function (ev) {
+      updateNavButtons();
+      selectSantri(ev.target.value);
+    });
+
+    $("#prevSantriBtn").addEventListener("click", function () { stepSantri(-1); });
+    $("#nextSantriBtn").addEventListener("click", function () { stepSantri(1); });
+
+    $("#refreshBtn").addEventListener("click", function () {
+      rankAllCache = {};
+      if (state.santriId) {
+        loadSantriRapor(state.santriId, { refresh: true, periodeId: state.periodeId || undefined });
+      } else {
+        bootstrapRoster({ refresh: true });
+      }
+    });
+
+    $("#printBtn").addEventListener("click", function () {
+      if (!state.data) return;
+      renderPrintReport();
+      window.print();
+    });
+    window.addEventListener("beforeprint", function () { if (state.data) renderPrintReport(); });
+
+    $("#logoutBtn").addEventListener("click", function () {
+      Swal.fire({
+        icon: "question",
+        title: isEn() ? "Sign out?" : "Keluar dari Portal Muhafizh?",
+        text: isEn() ? "You will need to sign in again with your username and password." : "Sesi login di perangkat ini akan diakhiri.",
+        showCancelButton: true,
+        confirmButtonText: isEn() ? "Sign out" : "Keluar",
+        cancelButtonText: isEn() ? "Cancel" : "Batal",
+        reverseButtons: true
+      }).then(function (r) {
+        if (!r.isConfirmed) return;
+        clearAllSession();
+        $("#dashboard").innerHTML = "";
+        $("#printReport").innerHTML = "";
+        document.body.classList.remove("can-print");
+        showLogin();
+        Toast.fire({ icon: "success", title: isEn() ? "Signed out" : "Anda sudah keluar" });
+      });
+    });
+
+    /* Tema gelap */
+    (function initTheme() {
+      var btn = $("#themeBtn");
+      var meta = $('meta[name="theme-color"]');
+      function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+      function apply(dark, save) {
+        var root = document.documentElement.style;
+        var b = store.get(KEY.brand);
+        if (dark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+          root.removeProperty("--primary");
+          root.removeProperty("--deep");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          if (b && isHex(b.primaryColor)) root.setProperty("--primary", b.primaryColor);
+          if (b && isHex(b.sidebarColor)) root.setProperty("--deep", b.sidebarColor);
+        }
+        if (meta) meta.setAttribute("content", dark ? "#0c1411" : ((b && isHex(b.sidebarColor)) ? b.sidebarColor : "#0b3d2c"));
+        if (save) { try { localStorage.setItem(KEY.theme, dark ? "dark" : "light"); } catch (e) {} }
+        if (btn) btn.setAttribute("aria-checked", dark ? "true" : "false");
+      }
+      apply(isDark(), false);
+      btn.addEventListener("click", function (e) { e.stopPropagation(); apply(!isDark(), true); });
+    })();
+
+    /* Bahasa */
+    $("#langBtn").addEventListener("click", function () {
+      currentLang = currentLang === "en" ? "id" : "en";
+      try { localStorage.setItem(KEY.lang, currentLang); } catch (e) {}
+      applyStaticI18n();
+      renderUserBar();
+      if (state.data) renderDashboard();
+      Toast.fire({ icon: "success", title: currentLang === "en" ? "Language switched to English" : "Bahasa diubah ke Indonesia" });
+    });
+
+    /* Menu mobile */
+    (function initTopMenu() {
+      var wrap = $("#topActions"), btn = $("#topMenuBtn"), menu = $("#topActionsMenu");
+      function close() { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = wrap.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(open));
+      });
+      menu.addEventListener("click", close);
+      document.addEventListener("click", function (e) { if (wrap.classList.contains("open") && !wrap.contains(e.target)) close(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    })();
+
+    window.addEventListener("offline", function () { if (state.data) updateSyncStatus("offline"); });
+    window.addEventListener("online", function () {
+      if (state.santriId && state.data) loadSantriRapor(state.santriId, { periodeId: state.periodeId || undefined });
+    });
+
+    /* ---------- Mulai ---------- */
+    applyBranding(store.get(KEY.brand));
+    applyStaticI18n();
+
+    if (state.session && state.session.token) {
+      bootstrapRoster();
+    } else {
+      showLogin();
+    }
+  })();
+  </script>
+</body>
+</html>
