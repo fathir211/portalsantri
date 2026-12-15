@@ -3488,13 +3488,15 @@ var statusChip = p.active
             '<div class="col-label">' + esc(b.label) + "</div></button>";
         }).join("");
 
-        function track(title, s, unit, big, extra) {
+     function track(title, s, unit, big, extra) {
+          var avgVal = avgNilai((s && s.entries) || []);
           return '<div class="track">' +
             "<h3>" + esc(title) + "</h3>" +
             '<div class="num">' + big + "<small>" + esc(unit) + "</small></div>" +
             "<dl>" +
             "<dt>Setoran</dt><dd>" + num(s.jumlahSetoran, 0) + " kali</dd>" +
             "<dt>Rata-rata grade</dt><dd>" + esc(s.avgGrade || "-") + "</dd>" +
+            "<dt>Rata-rata nilai</dt><dd>" + (avgVal === null ? "-" : num(avgVal, 2)) + "</dd>" +
             "<dt>Terakhir</dt><dd>" + esc(clean(s.latestDateText) || "Belum ada") + "</dd>" +
             (extra || "") +
             "</dl>" +
@@ -4881,9 +4883,10 @@ syncState.syncedAt = 0;
         $$(".track", dash).forEach(function (tr) {
           var sm = $(".num small", tr);
           if (sm) sm.textContent = sm.textContent === "halaman" ? "pages" : "hadiths";
-          $$("dt", tr).forEach(function (dt) {
+         $$("dt", tr).forEach(function (dt) {
             if (dt.textContent === "Setoran") dt.textContent = "Submissions";
             else if (dt.textContent === "Rata-rata grade") dt.textContent = "Average grade";
+            else if (dt.textContent === "Rata-rata nilai") dt.textContent = "Average score";
             else if (dt.textContent === "Terakhir") dt.textContent = "Latest";
           });
           $$("dd", tr).forEach(function (dd) {
@@ -5315,12 +5318,13 @@ syncState.syncedAt = 0;
           juzCells += '<div class="pr-juz ' + cls + '">' + j + "</div>";
         }
 
-        function card(title, val, unit, s) {
+      function card(title, val, unit, s) {
+          var avgVal = avgNilai((s && s.entries) || []);
           return '<div class="pr-card">' +
             '<div class="pr-card-t">' + esc(title) + "</div>" +
             '<div class="pr-card-num">' + val + "<small>" + esc(unit) + "</small></div>" +
             '<div class="pr-card-meta">' +
-              "Setoran: <b>" + num(s.jumlahSetoran, 0) + "x</b> · Grade: <b>" + esc(s.avgGrade || "-") + "</b><br>" +
+              "Setoran: <b>" + num(s.jumlahSetoran, 0) + "x</b> · Grade: <b>" + esc(s.avgGrade || "-") + "</b> · Nilai: <b>" + (avgVal === null ? "-" : num(avgVal, 2)) + "</b><br>" +
               "Capaian: " + esc(s.coverageLabel || "-") + "<br>" +
               "Terakhir: " + esc(clean(s.latestDateText) || "Belum ada") +
             "</div></div>";
