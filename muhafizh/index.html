@@ -856,6 +856,106 @@
       .pr-table td.c { text-align: center; white-space: nowrap; }
       .pr-foot { margin-top: 12px; padding-top: 6px; border-top: 1px solid #d7e0d5; display: flex; justify-content: space-between; font-size: 9.5px; color: #6b7280; }
     }
+
+    /* ---- Ringkasan Kelas (Overview) & Edit Target ---- */
+    .tb-ovw-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 12px; border-radius: 11px;
+      border: 1.5px solid var(--line); background: var(--surface);
+      color: var(--ink); font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex: none;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .tb-ovw-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tb-ovw-btn[aria-pressed="true"] {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .tb-ovw-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .ovw-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .ovw-head h1 {
+      font-size: clamp(24px, 3.6vw, 34px); line-height: 1.15;
+      letter-spacing: -.02em; margin: 4px 0 0; font-weight: 800;
+    }
+    .ovw-kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .ovw-kpi {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 18px;
+    }
+    .ovw-kpi span { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .ovw-kpi b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .ovw-kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ovw-kpi.is-ok b { color: var(--primary); }
+    .ovw-kpi.is-warn b { color: var(--gold); }
+    .ovw-kpi.is-idle b { color: #c2410c; }
+    html[data-theme="dark"] .ovw-kpi.is-idle b { color: #fb923c; }
+
+    .ovw-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .ovw-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ovw-filter {
+      border: 1.5px solid var(--line); background: var(--paper);
+      color: var(--muted); border-radius: 999px; padding: 6px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .ovw-filter[aria-pressed="true"] {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .ovw-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ovw-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .ovw-table th {
+      text-align: left; padding: 10px 10px; font-size: 12px; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .03em;
+      border-bottom: 1.5px solid var(--line); white-space: nowrap;
+      cursor: pointer; user-select: none;
+    }
+    .ovw-table th:hover { color: var(--primary); }
+    .ovw-table th.num, .ovw-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ovw-table td {
+      padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle;
+    }
+    .ovw-table tbody tr { cursor: pointer; transition: background .12s; }
+    .ovw-table tbody tr:hover { background: var(--paper); }
+    .ovw-name { font-weight: 700; color: var(--ink); }
+    .ovw-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .ovw-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .ovw-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .ovw-pill.is-ok { background: var(--soft); color: var(--deep); }
+    .ovw-pill.is-warn { background: #fdf3dc; color: #8a5a10; }
+    .ovw-pill.is-idle { background: #fee2e2; color: #b91c1c; }
+    html[data-theme="dark"] .ovw-pill.is-ok { color: #86efac; }
+    html[data-theme="dark"] .ovw-pill.is-warn { background: rgba(212,163,72,.18); color: #fcd34d; }
+    html[data-theme="dark"] .ovw-pill.is-idle { background: rgba(239,68,68,.18); color: #fca5a5; }
+
+    .target-form { text-align: left; }
+    .target-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .target-form label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .target-form input, .target-form textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; background: var(--surface); color: var(--ink); font: inherit;
+    }
+    .target-form input:focus, .target-form textarea:focus { outline: 0; border-color: var(--primary); }
+    .target-form textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    .target-form .hint-sm { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    @media (max-width: 760px) {
+      .tb-ovw-btn { height: 34px; padding: 0 10px; font-size: 12.5px; }
+      .ovw-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ovw-table th.hide-sm, .ovw-table td.hide-sm { display: none; }
+      .target-form-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -940,6 +1040,10 @@
         </div>
 
         <div class="top-actions" id="topActions">
+          <button type="button" class="tb-ovw-btn" id="overviewToggleBtn" aria-pressed="false" title="Ringkasan satu kelas">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span class="ovw-lbl" id="overviewToggleLbl">Ringkasan</span>
+          </button>
           <button class="btn btn-ghost btn-sm top-menu-btn" type="button" id="topMenuBtn" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
           </button>
@@ -1023,6 +1127,12 @@
       filter: "all",
       query: "",
       shown: CONFIG.PAGE_SIZE,
+      viewMode: "rapor",
+      overviewData: null,
+      overviewFilter: "all",
+      overviewQuery: "",
+      overviewSort: "nama",
+      overviewSortDir: 1,
       _entries: [],
       _juz: null,
       _hadits: null,
@@ -1643,7 +1753,7 @@
       santriSel.value = chosenId;
       updateNavButtons();
 
-      if (chosenId !== state.santriId || !state.data) {
+      if (state.viewMode !== "overview" && (chosenId !== state.santriId || !state.data)) {
         selectSantri(chosenId);
       }
     }
@@ -1674,11 +1784,268 @@
       }
     }
 
+    function setViewMode(mode) {
+      state.viewMode = mode === "overview" ? "overview" : "rapor";
+      var isOvw = state.viewMode === "overview";
+      var btn = $("#overviewToggleBtn");
+      if (btn) btn.setAttribute("aria-pressed", String(isOvw));
+      var mBtn = $("#overviewMenuBtn");
+      if (mBtn) mBtn.setAttribute("aria-pressed", String(isOvw));
+      updateOverviewBtnLabels();
+    }
+
+    function updateOverviewBtnLabels() {
+      var en = isEn();
+      var isOvw = state.viewMode === "overview";
+      var lbl = $("#overviewToggleLbl");
+      if (lbl) lbl.textContent = isOvw ? (en ? "Report" : "Rapor") : (en ? "Overview" : "Ringkasan");
+      var mLbl = $("#overviewMenuLbl");
+      if (mLbl) mLbl.textContent = isOvw ? (en ? "Back to Student Report" : "Kembali ke Rapor Santri") : (en ? "Class Overview" : "Ringkasan Kelas");
+    }
+
     function selectSantri(sid, opts) {
       if (!sid) return;
       opts = opts || {};
+      setViewMode("rapor");
       store.set(KEY.lastPick, { kelas: state.selectedKelas, santriId: sid });
       loadSantriRapor(sid, opts);
+    }
+
+    /* ---------- Ringkasan Kelas (Overview per Kelas) ---------- */
+    var OVERVIEW_CACHE_KEY = "simMuhafizhPortal.ovwCache.v1";
+
+    function overviewCacheId(kelas, periodeId) {
+      var u = (state.session && state.session.user && state.session.user.username) || "";
+      return u + "|" + (kelas || "ALL") + "|" + (periodeId || "DEF");
+    }
+    function readOverviewCache(kelas, periodeId) {
+      var map = store.get(OVERVIEW_CACHE_KEY) || {};
+      return map[overviewCacheId(kelas, periodeId)] || null;
+    }
+    function writeOverviewCache(kelas, periodeId, data) {
+      var map = store.get(OVERVIEW_CACHE_KEY) || {};
+      map[overviewCacheId(kelas, periodeId)] = { data: data, syncedAt: Date.now() };
+      var keys = Object.keys(map);
+      if (keys.length > 15) {
+        keys.sort(function (a, b) { return (map[a].syncedAt || 0) - (map[b].syncedAt || 0); });
+        while (keys.length > 15) delete map[keys.shift()];
+      }
+      store.set(OVERVIEW_CACHE_KEY, map);
+    }
+
+    function renderOverviewSkeleton() {
+      var dash = $("#dashboard");
+      if (!dash) return;
+      dash.innerHTML =
+        '<div class="ovw-head"><div><span class="sk" style="width:120px;height:14px"></span><span class="sk" style="width:240px;height:30px;margin-top:8px"></span></div>' +
+        '<span class="sk" style="width:200px;height:40px"></span></div>' +
+        '<div class="ovw-kpis">' +
+          '<div class="ovw-kpi"><span class="sk" style="width:70px;height:12px"></span><span class="sk" style="width:60px;height:28px;margin-top:8px"></span></div>' +
+          '<div class="ovw-kpi"><span class="sk" style="width:70px;height:12px"></span><span class="sk" style="width:60px;height:28px;margin-top:8px"></span></div>' +
+          '<div class="ovw-kpi"><span class="sk" style="width:70px;height:12px"></span><span class="sk" style="width:60px;height:28px;margin-top:8px"></span></div>' +
+          '<div class="ovw-kpi"><span class="sk" style="width:70px;height:12px"></span><span class="sk" style="width:60px;height:28px;margin-top:8px"></span></div>' +
+        '</div>' +
+        '<section class="panel"><span class="sk" style="width:100%;height:180px"></span></section>';
+    }
+
+    function loadClassOverview(opts) {
+      opts = opts || {};
+      setViewMode("overview");
+      var kelas = state.selectedKelas || "ALL";
+      var perId = opts.periodeId !== undefined ? opts.periodeId : (state.periodeId || "");
+      var cached = !opts.refresh ? readOverviewCache(kelas, perId) : null;
+
+      if (cached && cached.data) {
+        state.overviewData = cached.data;
+        renderClassOverview();
+        if ((Date.now() - cached.syncedAt) < FRESH_RAPOR_MS) return Promise.resolve(true);
+      } else {
+        renderOverviewSkeleton();
+      }
+
+      var body = { action: "muhafizh_portal_class_overview", kelas: kelas };
+      if (perId) body.periodeId = perId;
+      if (opts.refresh) body.refresh = true;
+
+      return callApi(body)
+        .then(function (res) {
+          if (state.viewMode !== "overview") return false;
+          if (!res || !res.success) {
+            if (!cached) {
+              Swal.fire({ icon: "error", title: isEn() ? "Failed to load class overview" : "Gagal memuat ringkasan kelas", text: (res && res.message) || "Coba lagi.", confirmButtonText: "Tutup" });
+            }
+            return false;
+          }
+          state.overviewData = res;
+          writeOverviewCache(kelas, perId, res);
+          renderClassOverview();
+          if (opts.refresh) Toast.fire({ icon: "success", title: isEn() ? "Class overview refreshed" : "Ringkasan kelas diperbarui" });
+          return true;
+        })
+        .catch(function (err) {
+          if (err && err.code === "AUTH") return false;
+          if (!cached && state.viewMode === "overview") {
+            Swal.fire({ icon: "error", title: isEn() ? "Failed to load class overview" : "Gagal memuat ringkasan kelas", text: (err && err.message) || String(err), confirmButtonText: "Tutup" });
+          }
+          return false;
+        });
+    }
+
+    function renderClassOverview() {
+      var d = state.overviewData;
+      var dash = $("#dashboard");
+      if (!d || !dash) return;
+
+      var s = d.summary || {};
+      var kelasTitle = (!d.kelas || d.kelas === "ALL")
+        ? (isEn() ? "All My Classes" : "Semua Kelas Binaan")
+        : ((isEn() ? "Class " : "Kelas ") + d.kelas);
+      var periods = d.periods || [];
+      var curPerId = (d.periode && d.periode.id) || "ALL";
+      var perOpts = ['<option value="ALL">' + (isEn() ? "All periods" : "Semua periode") + '</option>'].concat(
+        periods.map(function (per) {
+          return '<option value="' + esc(per.id) + '">' + esc(per.label) + (per.aktif ? (isEn() ? " (active)" : " (aktif)") : "") + '</option>';
+        })
+      ).join("");
+
+      function fBtn(val, label, cnt) {
+        return '<button type="button" class="ovw-filter" data-ovw-filter="' + val + '" aria-pressed="' + (state.overviewFilter === val) + '">' + esc(label) + ' (' + num(cnt, 0) + ')</button>';
+      }
+
+      dash.innerHTML =
+        '<div class="ovw-head">' +
+          '<div>' +
+            '<p class="greet">' + (isEn() ? "Class Overview" : "Ringkasan Kelas") + '</p>' +
+            '<h1>' + esc(kelasTitle) + '</h1>' +
+          '</div>' +
+          '<div class="period-box">' +
+            '<label for="ovwPeriodSelect">' + (isEn() ? "Period" : "Periode") + '</label>' +
+            '<select id="ovwPeriodSelect">' + perOpts + '</select>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ovw-kpis">' +
+          '<div class="ovw-kpi"><span>' + (isEn() ? "Total Students" : "Total Santri") + '</span><b>' + num(s.totalSantri, 0) + '</b><small>' + (isEn() ? "Active roster" : "Santri aktif") + '</small></div>' +
+          '<div class="ovw-kpi is-ok"><span>' + (isEn() ? "Active (≤7d)" : "Aktif (≤7 hari)") + '</span><b>' + num(s.aktifCount, 0) + '</b><small>' + (isEn() ? "Submitted recently" : "Rutin menyetor") + '</small></div>' +
+          '<div class="ovw-kpi is-idle"><span>' + (isEn() ? "Needs Attention" : "Perlu Perhatian") + '</span><b>' + num((s.warnCount || 0) + (s.idleCount || 0), 0) + '</b><small>' + num(s.warnCount, 0) + (isEn() ? ' (8–14d) · ' : ' (8–14h) · ') + num(s.idleCount, 0) + (isEn() ? ' (&gt;14d/none)</small></div>' : ' (&gt;14h/belum)</small></div>') +
+          '<div class="ovw-kpi"><span>' + (isEn() ? "Total Murojaah" : "Total Murojaah") + '</span><b>' + num(s.totalMurojaahHal, 1) + '</b><small>' + (isEn() ? "pages · Avg " : "hal · Rata-rata ") + (s.avgNilai === null || s.avgNilai === undefined ? "-" : num(s.avgNilai, 2)) + '</small></div>' +
+        '</div>' +
+
+        '<section class="panel">' +
+          '<div class="ovw-toolbar">' +
+            '<div class="ovw-filters" role="group">' +
+              fBtn("all", isEn() ? "All" : "Semua", s.totalSantri || 0) +
+              fBtn("ok", isEn() ? "Active ≤7d" : "Aktif ≤7h", s.aktifCount || 0) +
+              fBtn("warn", isEn() ? "Watch 8–14d" : "Pantau 8–14h", s.warnCount || 0) +
+              fBtn("idle", isEn() ? "Inactive >14d" : "Pasif >14h", s.idleCount || 0) +
+            '</div>' +
+            '<input class="search" id="ovwSearch" type="search" placeholder="' + (isEn() ? "Search student name or class…" : "Cari nama santri atau kelas…") + '" value="' + esc(state.overviewQuery) + '">' +
+          '</div>' +
+          '<div class="ovw-table-wrap">' +
+            '<table class="ovw-table">' +
+              '<thead><tr>' +
+                '<th data-ovw-sort="nama">' + (isEn() ? "Student" : "Santri") + '</th>' +
+                '<th class="num" data-ovw-sort="murojaahHal">Murojaah</th>' +
+                '<th class="num hide-sm" data-ovw-sort="ziyadahHal">Ziyadah</th>' +
+                '<th class="num hide-sm" data-ovw-sort="haditsCount">Hadits</th>' +
+                '<th class="num" data-ovw-sort="avgNilai">' + (isEn() ? "Avg" : "Nilai") + '</th>' +
+                '<th data-ovw-sort="lastTs">' + (isEn() ? "Last Activity" : "Terakhir Setor") + '</th>' +
+              '</tr></thead>' +
+              '<tbody id="ovwTbody"></tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="panel-sub" style="margin-top:12px">' + (isEn() ? "Click any student row to open their full report." : "Ketuk baris santri mana saja untuk langsung membuka rapor lengkapnya.") + ' · ' + esc(d.generatedAt || "") + '</p>' +
+        '</section>';
+
+      $("#ovwPeriodSelect").value = curPerId;
+      $("#ovwPeriodSelect").addEventListener("change", function (ev) {
+        state.periodeId = ev.target.value;
+        loadClassOverview({ periodeId: ev.target.value });
+      });
+      $$(".ovw-filter", dash).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.overviewFilter = btn.getAttribute("data-ovw-filter");
+          $$(".ovw-filter", dash).forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderOverviewRows();
+        });
+      });
+      var qTimer = null;
+      $("#ovwSearch").addEventListener("input", function (ev) {
+        clearTimeout(qTimer);
+        qTimer = setTimeout(function () { state.overviewQuery = ev.target.value; renderOverviewRows(); }, 150);
+      });
+      $$(".ovw-table th[data-ovw-sort]", dash).forEach(function (th) {
+        th.addEventListener("click", function () {
+          var key = th.getAttribute("data-ovw-sort");
+          if (state.overviewSort === key) state.overviewSortDir *= -1;
+          else { state.overviewSort = key; state.overviewSortDir = key === "nama" ? 1 : -1; }
+          renderOverviewRows();
+        });
+      });
+
+      renderOverviewRows();
+    }
+
+    function renderOverviewRows() {
+      var tbody = $("#ovwTbody");
+      var d = state.overviewData;
+      if (!tbody || !d) return;
+      var q = String(state.overviewQuery || "").trim().toLowerCase();
+      var list = (d.students || []).filter(function (st) {
+        if (state.overviewFilter !== "all" && st.tone !== state.overviewFilter) return false;
+        if (!q) return true;
+        return (st.nama + " " + st.kelas + " " + st.santriId).toLowerCase().indexOf(q) >= 0;
+      });
+
+      var key = state.overviewSort || "nama";
+      var dir = state.overviewSortDir || 1;
+      list.sort(function (a, b) {
+        if (key === "nama") return a.nama.localeCompare(b.nama, "id") * dir;
+        var va = a[key] == null ? -1 : Number(a[key]);
+        var vb = b[key] == null ? -1 : Number(b[key]);
+        return (va - vb) * dir;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">' +
+          (isEn() ? "No matching students." : "Tidak ada santri yang sesuai filter.") + '</td></tr>';
+        return;
+      }
+
+      var showClass = !d.kelas || d.kelas === "ALL";
+      tbody.innerHTML = list.map(function (st, idx) {
+        var statusTxt = st.daysAgo === null
+          ? (isEn() ? "No submissions" : "Belum setor")
+          : (st.daysAgo === 0 ? (isEn() ? "Today" : "Hari ini")
+          : (st.daysAgo === 1 ? (isEn() ? "Yesterday" : "Kemarin")
+          : (st.daysAgo + (isEn() ? "d ago" : " hari lalu"))));
+        return '<tr data-open-sid="' + esc(st.santriId) + '" data-open-kls="' + esc(st.kelas) + '">' +
+          '<td><span class="ovw-name">' + (idx + 1) + '. ' + esc(st.nama) + '</span>' +
+            '<span class="ovw-sub">' + esc(showClass ? (st.kelas + ' · ' + st.totalSetoran + (isEn() ? ' submissions' : ' setoran')) : (st.totalSetoran + (isEn() ? ' submissions' : ' setoran'))) + '</span></td>' +
+          '<td class="num"><b>' + num(st.murojaahHal, 1) + '</b>' + (isEn() ? ' pgs' : ' hal') + '</td>' +
+          '<td class="num hide-sm">' + num(st.ziyadahHal, 1) + (isEn() ? ' pgs' : ' hal') + '</td>' +
+          '<td class="num hide-sm">' + num(st.haditsCount, 0) + '</td>' +
+          '<td class="num"><b>' + (st.avgNilai === null || st.avgNilai === undefined ? "-" : num(st.avgNilai, 2)) + '</b></td>' +
+          '<td><span class="ovw-pill is-' + esc(st.tone) + '" title="' + esc(st.lastDateText || "") + '">' + esc(statusTxt) + '</span>' +
+            (st.lastDateText ? '<span class="ovw-sub">' + esc(st.lastDateText) + '</span>' : '') + '</td>' +
+        '</tr>';
+      }).join("");
+
+      $$("tr[data-open-sid]", tbody).forEach(function (tr) {
+        tr.addEventListener("click", function () {
+          var sid = tr.getAttribute("data-open-sid");
+          var kls = tr.getAttribute("data-open-kls");
+          if (state.selectedKelas !== "ALL" && kls && state.selectedKelas !== kls && state.classes.indexOf(kls) >= 0) {
+            state.selectedKelas = kls;
+            $("#kelasSelect").value = kls;
+            populateSantriOptions(sid);
+          } else {
+            $("#santriSelect").value = sid;
+            updateNavButtons();
+            selectSantri(sid);
+          }
+        });
+      });
     }
 
     function renderEmptyAccess() {
@@ -2483,7 +2850,10 @@
             '<div class="chart-legend"><span><i class="s-ziy"></i>Ziyadah</span><span><i class="s-mur"></i>Murojaah</span><span><i class="s-had"></i>Hadits</span></div>' +
           '</section>' +
           '<section class="panel">' +
-            '<div class="panel-head"><div><h2 id="targetTitle">Target dan catatan</h2></div></div>' +
+            '<div class="panel-head">' +
+              '<div><h2 id="targetTitle">Target dan catatan</h2></div>' +
+              '<button type="button" class="btn btn-ghost btn-sm" id="editTargetBtn">' + (isEn() ? "Edit" : "Edit") + '</button>' +
+            '</div>' +
             '<dl class="kv">' +
               '<dt>Target Al-Qur\'an</dt><dd>' + num(targetJuz, 0) + ' juz</dd>' +
               '<dt>Target hadits</dt><dd>' + num(targetHadits, 0) + ' hadits</dd>' +
@@ -2575,6 +2945,12 @@
         more.innerHTML = "";
       }
 
+      if (isEn()) {
+        var emp = $(".empty", ul);
+        if (emp) emp.textContent = state.query ? "No submissions match your search." : "No submissions in this period.";
+        var mb = $("#moreBtn", more);
+        if (mb) mb.textContent = mb.textContent.replace(/Tampilkan (\d+) lagi \((\d+) tersisa\)/i, "Show $1 more ($2 remaining)");
+      }
       $$(".row", ul).forEach(function (row) {
         var open = function () { showEntry(visible[+row.getAttribute("data-idx")]); };
         row.addEventListener("click", open);
@@ -2906,6 +3282,70 @@
       }).then(function (r) { if (r.isConfirmed && r.value) Toast.fire({ icon: "success", title: "Laporan terkirim ke Telegram admin" }); });
     }
 
+    function openEditTargetModal() {
+      if (!state.data || !state.santriId) return;
+      var p = state.data.profile || {};
+      var t = state.data.target || {};
+      var z = state.data.ziyadah || {}, h = state.data.hadits || {};
+      var curJuz = Number(t.quranJuz || z.targetQuranJuz || 30);
+      var curHad = Number(t.hadits || h.targetHadits || 42);
+      var curCat = String(t.catatan || "");
+
+      Swal.fire({
+        title: isEn() ? "Edit Target & Notes" : "Edit Target & Catatan Muhafizh",
+        showCloseButton: true,
+        showCancelButton: true,
+        confirmButtonText: isEn() ? "Save" : "Simpan",
+        cancelButtonText: isEn() ? "Cancel" : "Batal",
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        width: 480,
+        html:
+          '<div class="target-form">' +
+            '<p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Santri: <b style="color:var(--ink)">' + esc(p.nama || "") + '</b> (' + esc(p.kelas || "-") + ')</p>' +
+            '<div class="target-form-grid">' +
+              '<div><label for="edTargetJuz">' + (isEn() ? "Al-Qur'an Target (Juz)" : "Target Al-Qur'an (Juz)") + '</label>' +
+              '<input id="edTargetJuz" type="number" min="1" max="30" step="1" value="' + curJuz + '"></div>' +
+              '<div><label for="edTargetHad">' + (isEn() ? "Hadits Target" : "Target Hadits") + '</label>' +
+              '<input id="edTargetHad" type="number" min="1" max="60" step="1" value="' + curHad + '"></div>' +
+            '</div>' +
+            '<label for="edCatatan">' + (isEn() ? "Muhafizh Notes" : "Catatan Muhafizh") + '</label>' +
+            '<textarea id="edCatatan" maxlength="2000" placeholder="' + (isEn() ? "Write mentoring notes for this student…" : "Tulis catatan pembinaan atau evaluasi hafalan santri…") + '">' + esc(curCat) + '</textarea>' +
+            '<div class="hint-sm">' + (isEn() ? "Notes will appear on both Muhafizh and Santri portals." : "Catatan langsung tampil di Portal Muhafizh dan Portal Santri.") + '</div>' +
+          '</div>',
+        preConfirm: function () {
+          var qJuz = Math.max(1, Math.min(30, Math.round(Number($("#edTargetJuz").value) || 30)));
+          var qHad = Math.max(1, Math.min(60, Math.round(Number($("#edTargetHad").value) || 42)));
+          var cat = $("#edCatatan").value.trim();
+          return callApi({
+            action: "muhafizh_portal_save_target",
+            santriId: state.santriId,
+            nama: p.nama || "",
+            kelas: p.kelas || "",
+            periodeId: state.periodeId || "",
+            targetQuranJuz: qJuz,
+            targetHadits: qHad,
+            catatan: cat
+          }).then(function (res) {
+            if (!res || !res.success) {
+              Swal.showValidationMessage((res && res.message) || "Gagal menyimpan target dan catatan.");
+              return false;
+            }
+            return res;
+          }).catch(function (err) {
+            Swal.showValidationMessage((err && err.message) || "Koneksi bermasalah.");
+            return false;
+          });
+        }
+      }).then(function (r) {
+        if (!r.isConfirmed || !r.value || !state.data) return;
+        state.data.target = r.value.target || state.data.target;
+        writeDashCache(state.santriId, state.periodeId || "", state.data, Date.now());
+        renderDashboard();
+        Toast.fire({ icon: "success", title: isEn() ? "Target & notes saved" : "Target & catatan disimpan" });
+      });
+    }
+
     function bindDashboard() {
       $("#periodSelect").addEventListener("change", function (ev) {
         state.periodeId = ev.target.value;
@@ -2935,6 +3375,8 @@
       if (repBtn) repBtn.addEventListener("click", function () { openReportModal("", ""); });
       var muhBtn = $("#muhafizhSummaryBtn");
       if (muhBtn) muhBtn.addEventListener("click", showMuhafizhSummary);
+      var edBtn = $("#editTargetBtn");
+      if (edBtn) edBtn.addEventListener("click", openEditTargetModal);
       $$(".juz-cell").forEach(function (c) { c.addEventListener("click", function () { showJuz(+c.getAttribute("data-juz")); }); });
       $$(".h-cell").forEach(function (c) { c.addEventListener("click", function () { showHadits(+c.getAttribute("data-hadits")); }); });
       $$(".chart .col").forEach(function (c) { c.addEventListener("click", function () { showMonthDetail(+c.getAttribute("data-month-idx")); }); });
@@ -3010,7 +3452,7 @@
       document.body.classList.add("can-print");
     }
 
-    /* ---------- I18n Ringkas ---------- */
+    /* ---------- I18n Lengkap (ID / EN) ---------- */
     function applyStaticI18n() {
       var en = isEn();
       document.documentElement.setAttribute("lang", en ? "en" : "id");
@@ -3021,19 +3463,156 @@
       $("#logoutBtn span").textContent = en ? "Sign out" : "Keluar";
       $("#lblKelas").textContent = en ? "Class" : "Kelas";
       $("#lblSantri").textContent = en ? "Student" : "Santri";
+      var prev = $("#prevSantriBtn"), next = $("#nextSantriBtn");
+      if (prev) { prev.title = en ? "Previous student" : "Santri sebelumnya"; prev.setAttribute("aria-label", prev.title); }
+      if (next) { next.title = en ? "Next student" : "Santri berikutnya"; next.setAttribute("aria-label", next.title); }
+      var allOpt = $('#kelasSelect option[value="ALL"]');
+      if (allOpt) allOpt.textContent = (en ? "All my classes (" : "Semua kelas saya (") + (state.santriList ? state.santriList.length : 0) + ")";
+      updateOverviewBtnLabels();
     }
+
     function applyDashboardI18n() {
       if (!isEn()) return;
       var dash = $("#dashboard");
       if (!dash) return;
       var set = function (s, t) { var el = $(s, dash); if (el) el.textContent = t; };
+      var replaceText = function (el, fn) {
+        if (!el) return;
+        el.childNodes.forEach(function (n) {
+          if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) {
+            n.nodeValue = fn(n.nodeValue);
+          }
+        });
+      };
+
       set(".period-box label", "Period");
+      var allPer = $('#periodSelect option[value="ALL"]', dash);
+      if (allPer) allPer.textContent = "All periods";
+      $$("#periodSelect option", dash).forEach(function (opt) {
+        opt.textContent = opt.textContent.replace(/\(aktif\)/gi, "(active)");
+      });
+
+      $$(".chips .chip", dash).forEach(function (ch) {
+        if (/^Kelas\s+/i.test(ch.textContent)) ch.textContent = ch.textContent.replace(/^Kelas\s+/i, "Class ");
+        else if (ch.textContent.trim() === "Santri aktif") ch.textContent = "Active student";
+        else if (/^Status:\s*/i.test(ch.textContent)) ch.textContent = ch.textContent.replace(/Tidak aktif/i, "Inactive");
+      });
+
+      var act = $(".activity-note", dash);
+      if (act) {
+        act.innerHTML = act.innerHTML
+          .replace(/Belum ada setoran tercatat pada periode ini/g, "No submissions recorded in this period")
+          .replace(/Terakhir setor hari ini/g, "Last submitted today")
+          .replace(/Terakhir setor kemarin/g, "Last submitted yesterday")
+          .replace(/Terakhir setor (\d+) hari lalu/g, "Last submitted $1 days ago")
+          .replace(/setoran bulan ini/g, "submissions this month");
+      }
+
+      var juzSmall = $(".juz-big small", dash);
+      if (juzSmall) juzSmall.textContent = "pages";
+      var juzCap = $(".juz-caption", dash);
+      if (juzCap) {
+        juzCap.textContent = juzCap.textContent
+          .replace(/Total murojaah yang telah dilakukan pada seluruh periode\./i, "Total murojaah completed across all periods.")
+          .replace(/Total murojaah yang telah dilakukan pada periode /i, "Total murojaah completed in ")
+          .replace(/Ketuk juz untuk melihat progres murojaah\./i, "Tap any juz to view murojaah progress.");
+      }
+      $$(".figs .fig span", dash).forEach(function (sp) {
+        var t = sp.textContent.trim().toLowerCase();
+        if (t === "juz disetorkan") sp.textContent = "juz submitted";
+        else if (t === "total setoran") sp.textContent = "total submissions";
+        else if (t === "rata-rata nilai") sp.textContent = "average score";
+      });
+      $$(".mushaf .legend span", dash).forEach(function (sp) {
+        replaceText(sp, function (v) {
+          return v
+            .replace(/Murojaah selesai/i, "Murojaah complete")
+            .replace(/Murojaah sedang berjalan/i, "Murojaah in progress")
+            .replace(/Hanya ziyadah/i, "Ziyadah only")
+            .replace(/Belum ada setoran/i, "No submissions yet");
+        });
+      });
+
       set("#trackTitle", "Submission Breakdown");
+      var trackSub = $("#trackTitle", dash) && $("#trackTitle", dash).nextElementSibling;
+      if (trackSub) trackSub.textContent = "Calculated from submissions recorded by muhafizh.";
+      $$(".track .num small", dash).forEach(function (sm) {
+        if (sm.textContent.trim().toLowerCase() === "halaman") sm.textContent = "pages";
+        else if (sm.textContent.trim().toLowerCase() === "hadits") sm.textContent = "hadiths";
+      });
+      $$(".track dt", dash).forEach(function (dt) {
+        var t = dt.textContent.trim().toLowerCase();
+        if (t === "setoran") dt.textContent = "Submissions";
+        else if (t === "rata-rata grade") dt.textContent = "Average grade";
+        else if (t === "terakhir") dt.textContent = "Latest";
+      });
+      $$(".track dd", dash).forEach(function (dd) {
+        dd.textContent = dd.textContent
+          .replace(/\bkali\b/gi, "times")
+          .replace(/Belum ada/gi, "None yet");
+      });
+      $$(".track .bar-note", dash).forEach(function (bn) {
+        bn.textContent = bn.textContent.replace(/^Capaian\b/i, "Progress");
+      });
+      var gdTitle = $(".grade-dist-title", dash);
+      if (gdTitle) gdTitle.textContent = "Grade distribution";
+
       set("#chartTitle", "Six-Month Activity");
+      var chartSub = $("#chartTitle", dash) && $("#chartTitle", dash).nextElementSibling;
+      if (chartSub) chartSub.textContent = "Submissions per month.";
+      $$(".chart-legend span", dash).forEach(function (sp) {
+        replaceText(sp, function (v) { return v.replace(/Hadits/g, "Hadith"); });
+      });
+
       set("#targetTitle", "Targets & Notes");
+      $$(".kv dt", dash).forEach(function (dt) {
+        var t = dt.textContent.trim().toLowerCase();
+        if (t === "target al-qur'an") dt.textContent = "Al-Qur'an target";
+        else if (t === "target hadits") dt.textContent = "Hadith target";
+        else if (t === "muhafizh kelas") dt.textContent = "Class muhafizh";
+      });
+      $$(".kv dd", dash).forEach(function (dd) {
+        dd.textContent = dd.textContent.replace(/\bhadits\b/gi, "hadiths");
+      });
+      set("#muhafizhSummaryBtn", "View summary by muhafizh");
+      set(".note-empty", "No notes from muhafizh yet.");
+
       set("#haditsTitle", "Submitted Hadiths");
+      var hadSub = $("#haditsTitle", dash) && $("#haditsTitle", dash).nextElementSibling;
+      if (hadSub) {
+        hadSub.textContent = hadSub.textContent
+          .replace(/(\d+) dari (\d+) hadits\. Ketuk nomor hadits untuk melihat rincian\./i, "$1 of $2 hadiths. Tap a hadith number for details.");
+      }
+      $$(".hadits-legend span", dash).forEach(function (sp) {
+        replaceText(sp, function (v) {
+          return v
+            .replace(/Sudah disetorkan/i, "Submitted")
+            .replace(/Belum ada setoran/i, "Not submitted");
+        });
+      });
+
       set("#historyTitle", "Submission History");
       set("#reportDataBtn", "Report missing data");
+      $$(".seg button", dash).forEach(function (b) {
+        var f = b.getAttribute("data-filter");
+        if (f === "all") b.textContent = "All";
+        else if (f === "hadits") b.textContent = "Hadith";
+      });
+      var hs = $("#historySearch", dash);
+      if (hs) hs.placeholder = "Search surah, juz, or muhafizh";
+      var emptyRow = $("#historyList .empty", dash);
+      if (emptyRow) {
+        emptyRow.textContent = emptyRow.textContent
+          .replace(/Tidak ada setoran yang cocok dengan pencarian ini\./i, "No submissions match your search.")
+          .replace(/Belum ada setoran .*pada periode ini\./i, "No submissions in this period.");
+      }
+      var moreBtn = $("#moreBtn", dash);
+      if (moreBtn) {
+        moreBtn.textContent = moreBtn.textContent
+          .replace(/Tampilkan (\d+) lagi \((\d+) tersisa\)/i, "Show $1 more ($2 remaining)");
+      }
+      var foot = $(".foot", dash);
+      if (foot) foot.innerHTML = foot.innerHTML.replace(/Data diperbarui/g, "Last updated");
     }
 
     /* ---------- Event Login (Sama dengan Forum Murojaah) ---------- */
@@ -3092,8 +3671,25 @@
     /* ---------- Event Taskbar & Global ---------- */
     $("#kelasSelect").addEventListener("change", function (ev) {
       state.selectedKelas = ev.target.value;
-      populateSantriOptions("");
+      if (state.viewMode === "overview") {
+        populateSantriOptions("");
+        loadClassOverview({ periodeId: state.periodeId || undefined });
+      } else {
+        populateSantriOptions("");
+      }
     });
+
+    function toggleOverviewView() {
+      if (!state.classes || !state.classes.length) return;
+      if (state.viewMode === "overview") {
+        setViewMode("rapor");
+        if (state.data) renderDashboard();
+        else if (state.santriId) loadSantriRapor(state.santriId);
+      } else {
+        loadClassOverview({ periodeId: state.periodeId || undefined });
+      }
+    }
+    $("#overviewToggleBtn").addEventListener("click", toggleOverviewView);
 
     $("#santriSelect").addEventListener("change", function (ev) {
       updateNavButtons();
@@ -3105,7 +3701,9 @@
 
     $("#refreshBtn").addEventListener("click", function () {
       rankAllCache = {};
-      if (state.santriId) {
+      if (state.viewMode === "overview") {
+        loadClassOverview({ refresh: true, periodeId: state.periodeId || undefined });
+      } else if (state.santriId) {
         loadSantriRapor(state.santriId, { refresh: true, periodeId: state.periodeId || undefined });
       } else {
         bootstrapRoster({ refresh: true });
@@ -3170,7 +3768,11 @@
       try { localStorage.setItem(KEY.lang, currentLang); } catch (e) {}
       applyStaticI18n();
       renderUserBar();
-      if (state.data) renderDashboard();
+      if (state.viewMode === "overview" && state.overviewData) {
+        renderClassOverview();
+      } else if (state.data) {
+        renderDashboard();
+      }
       Toast.fire({ icon: "success", title: currentLang === "en" ? "Language switched to English" : "Bahasa diubah ke Indonesia" });
     });
 
@@ -3209,4 +3811,4 @@
   })();
   </script>
 </body>
-</html>
+</html> 
